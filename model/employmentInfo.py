@@ -2,7 +2,7 @@
 学生就业信息表
 """
 from sqlalchemy import Column, Integer, String, Index, DateTime
-from model.baseSqlModel import BaseModel
+from model.baseInfo import BaseModel
 
 class EmploymentInfo(BaseModel):
     __tablename__ = "employment_info"

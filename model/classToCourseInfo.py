@@ -2,7 +2,7 @@
 班级-课程 关联表
 """
 from sqlalchemy import Column, Integer, String, DateTime
-from model.baseSqlModel import BaseModel
+from model.baseInfo import BaseModel
 
 class ClassCourse(BaseModel):
     __tablename__ = "class_course"

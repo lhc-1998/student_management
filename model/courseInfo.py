@@ -2,7 +2,7 @@
 课程信息表
 """
 from sqlalchemy import Column, Integer, String, DateTime, UniqueConstraint, Index
-from model.baseSqlModel import BaseModel
+from model.baseInfo import BaseModel
 
 class CourseInfo(BaseModel):
     __tablename__ = "course_info"

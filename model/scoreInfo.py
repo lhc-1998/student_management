@@ -2,7 +2,7 @@
 学生成绩表
 """
 from sqlalchemy import Column, Integer, String, Index, DECIMAL
-from model.baseSqlModel import BaseModel
+from model.baseInfo import BaseModel
 
 class GradeReport(BaseModel):
     __tablename__ = "grade_report"
