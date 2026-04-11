@@ -6,41 +6,55 @@ from schema.studentSchema import StudentCreate, StudentUpdate
 """
 获取学生列表，支持分页
 """
-def get_students(db: Session, skip: int = 0, limit: int = 100) -> List[StudentsInfo]:
+def get_students(db: Session, skip: int = 0, limit: int = 10):
     return db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0).offset(skip).limit(limit).all()
 
 
 # 查询单个（通过学生学号 student_id）
-def get_stu_by_stuid(db: Session, student_id: str) -> Optional[StudentsInfo]:
+def get_stu_by_stuid(db: Session, student_id: str):
     return db.query(StudentsInfo).filter(StudentsInfo.student_id == student_id, StudentsInfo.is_deleted == 0).first()
 
 # 创建学生
-def create_student(db: Session, student_in: StudentCreate) -> StudentsInfo:
-    """创建学生"""
-    db_student = StudentsInfo(**student_in.dict())
-    db.add(db_student)
-    db.commit()
-    db.refresh(db_student)
-    return db_student
+def create_student(db: Session, student_in: StudentCreate):
+    try:
+        db_student = StudentsInfo(**student_in.model_dump())
+        db.add(db_student)
+        db.commit()
+        db.refresh(db_student)
+        return db_student
+    except Exception as e:
+        print(e)
+        db.rollback()
+    finally:
+        db.close()
 
 # 修改学生
 def update_student(db: Session, db_student: StudentsInfo, student_in: StudentUpdate) -> StudentsInfo:
-    """更新学生信息"""
-    update_data = student_in.dict(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(db_student, field, value)
-    db.commit()
-    db.refresh(db_student)
-    return db_student
+    try:
+        update_data = student_in.model_dump(exclude_unset=True)
+        for field, value in update_data.items():
+            setattr(db_student, field, value)
+        db.commit()
+        db.refresh(db_student)
+        return db_student
+    except Exception as e:
+        print(e)
+        db.rollback()
+    finally:
+        db.close()
 
 # 删除学生（逻辑删除）
 def delete_student(db: Session, db_student: StudentsInfo) -> StudentsInfo:
-    """逻辑删除学生"""
-    db_student.is_deleted = 1
-    db.commit()
-    db.refresh(db_student)
-    return db_student
-
+    try:
+        db_student.is_deleted = 1
+        db.commit()
+        db.refresh(db_student)
+        return db_student
+    except Exception as e:
+        print(e)
+        db.rollback()
+    finally:
+        db.close()
 
 def query_students(db, filters: dict = None):
     query = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0)

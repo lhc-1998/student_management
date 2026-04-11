@@ -63,7 +63,7 @@ async def delete_student(student_id: str, db: Session = Depends(get_db)):
 @stu_router.post("/query", response_model=List[StudentResponse], description="多条件查询")
 async def query_students(query: StudentQuery, db: Session = Depends(get_db)):
     # 将 Pydantic 模型转为字典，过滤掉 None 值
-    filters = query.dict(exclude_none=True)
+    filters = query.model_dump(exclude_none=True)
     # 如果过滤完没有任何条件，可以选择报错或者给个默认限制
     if not filters:
         raise HTTPException(status_code=400, detail="请至少提供一个查询条件")

@@ -7,7 +7,7 @@ class ClassBase(BaseModel):
     class_id: str
     class_name: str
 
-# 班级创建/查询的基础字段（继承基础字段）
+# 班级创建/查询的基础字段
 class ClassInfoBase(ClassBase):
     teacher_id: str
     start_date: Optional[date] = None
