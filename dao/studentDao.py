@@ -42,5 +42,21 @@ def delete_student(db: Session, db_student: StudentsInfo) -> StudentsInfo:
     return db_student
 
 
-def query_students(db, student_id, class_id, name):
-    return studentDao.query_students(db, student_id, class_id, name)
+def query_students(db, filters: dict = None):
+    query = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0)
+
+    if filters:
+        if filters.get('student_id'):
+            query = query.filter(StudentsInfo.student_id == filters['student_id'])
+        if filters.get('class_id'):
+            query = query.filter(StudentsInfo.class_id == filters['class_id'])
+        if filters.get('name'):
+            query = query.filter(StudentsInfo.name.like(f"%{filters['name']}%"))
+
+        # 年龄区间查询
+        if filters.get('min_age') is not None:
+            query = query.filter(StudentsInfo.age >= filters['min_age'])
+        if filters.get('max_age') is not None:
+            query = query.filter(StudentsInfo.age <= filters['max_age'])
+
+    return query.all()

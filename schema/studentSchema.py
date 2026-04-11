@@ -36,9 +36,16 @@ class StudentUpdate(BaseModel):
 
 
 class StudentResponse(StudentBase):
-    id: int
-    create_time: datetime
-    update_time: datetime
+    pass
 
     class Config:
         from_attributes = True
+
+
+class StudentQuery(BaseModel):
+    student_id: Optional[str] = None
+    class_id: Optional[str] = None
+    name: Optional[str] = None
+    min_age: Optional[int] = Field(None, description="最小年龄")
+    max_age: Optional[int] = Field(None, description="最大年龄")
+
