@@ -1,3 +1,6 @@
+"""
+用户表
+"""
 from sqlalchemy import Column, Integer, String
 from model.baseInfo import BaseModel
 
