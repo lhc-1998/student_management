@@ -1,3 +1,5 @@
+from typing import List
+
 from sqlalchemy.orm import Session
 from sqlalchemy import func, case
 from model.classInfo import ClassesInfo
@@ -37,7 +39,7 @@ def delete_class(db: Session, db_class: ClassesInfo) -> ClassesInfo:
     return db_class
 
 
-def get_class_stats(db: Session):
+def get_class_stats(db: Session) -> List:
     """
     统计每个班级的总人数、男生人数、女生人数
     """
