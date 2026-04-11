@@ -18,7 +18,7 @@ async def read_students(skip: int = 0, limit: int = 10, db: Session = Depends(ge
 """
 查询指定 学生ID 的学生信息
 """
-@stu_router.get("/{student_id}", response_model=StudentResponse)
+@stu_router.get("/{student_id}", response_model=StudentResponse, description="查询指定 学生ID 的学生信息")
 async def read_student(student_id: str, db: Session = Depends(get_db)):
     db_student = studentDao.get_stu_by_stuid(db, student_id)
     if db_student is None:
@@ -28,7 +28,7 @@ async def read_student(student_id: str, db: Session = Depends(get_db)):
 """
 创建学生
 """
-@stu_router.post("/", response_model=StudentResponse)
+@stu_router.post("/", response_model=StudentResponse, description="创建学生")
 async def create_student(student: StudentCreate, db: Session = Depends(get_db)):
     # 检查学号是否已存在
     db_student = studentDao.get_stu_by_stuid(db, student_id=student.student_id)
@@ -49,7 +49,7 @@ async def update_student(student_id: str, student: StudentUpdate, db: Session = 
 """
 删除学生信息
 """
-@stu_router.delete("/{student_id}", response_model=StudentResponse)
+@stu_router.delete("/{student_id}", response_model=StudentResponse, description="删除学生信息")
 async def delete_student(student_id: str, db: Session = Depends(get_db)):
     """删除学生信息（逻辑删除）"""
     db_student = studentDao.get_stu_by_stuid(db, student_id)
@@ -60,7 +60,7 @@ async def delete_student(student_id: str, db: Session = Depends(get_db)):
 """
 多条件查询
 """
-@stu_router.post("/query", response_model=List[StudentResponse])
+@stu_router.post("/query", response_model=List[StudentResponse], description="多条件查询")
 async def query_students(query: StudentQuery, db: Session = Depends(get_db)):
     # 将 Pydantic 模型转为字典，过滤掉 None 值
     filters = query.dict(exclude_none=True)
