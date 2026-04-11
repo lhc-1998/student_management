@@ -1,5 +1,5 @@
 from . import baseSqlModel
-from . import users
+from . import userInfo
 from . import classInfo
 from . import studentsInfo
 from . import teacherInfo

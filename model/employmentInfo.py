@@ -14,8 +14,3 @@ class EmploymentInfo(BaseModel):
     company_name = Column(String(100), comment="就业公司")
     salary = Column(Integer, comment="薪资")
 
-    __table_args__ = (
-        Index('idx_student_id', 'student_id'),
-        Index('idx_name', 'name'),
-        Index('idx_is_deleted', 'is_deleted'),
-    )

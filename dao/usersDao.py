@@ -1,4 +1,4 @@
-from model.users import User
+from model.userInfo import User
 from sqlalchemy.orm import Session
 
 # 查询的列表

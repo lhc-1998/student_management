@@ -1,4 +1,4 @@
-from config.database import get_db
+from db.database import get_db
 from fastapi import APIRouter, Depends
 from dao import usersDao
 

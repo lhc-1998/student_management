@@ -1,7 +1,7 @@
 """
 学生信息控制器
 """
-from config.database import get_db
+from db.database import get_db
 from fastapi import APIRouter, Depends
 from dao import studentDao
 from model.studentsInfo import StudentsInfo

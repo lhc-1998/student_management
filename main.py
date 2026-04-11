@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from api import studentController
 import model
-from config.database import create_tables
+from db.database import create_tables
 
 app = FastAPI()
 # 创建数据库表

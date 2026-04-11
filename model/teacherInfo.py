@@ -12,6 +12,6 @@ class TeacherInfo(BaseModel):
     name = Column(String(50), nullable=False, comment="老师姓名")
     phone = Column(String(20), comment="联系电话")
     email = Column(String(50), comment="邮箱")
-    role = Column(Integer, nullable=False, comment="身份：1-授课老师/2-班主任/3-顾问)
+    role = Column(Integer, nullable=False, comment="身份：1-授课老师/2-班主任/3-顾问")
 
 

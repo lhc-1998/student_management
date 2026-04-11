@@ -4,7 +4,7 @@
 """
 from sqlalchemy import Column, SmallInteger, DateTime
 from sqlalchemy.sql import func
-from config.database import Base
+from db.database import Base
 
 class BaseModel(Base):
     """公共基类，包含所有表的公共字段"""
