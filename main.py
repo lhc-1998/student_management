@@ -4,10 +4,12 @@ import model
 from db.database import create_tables
 
 app = FastAPI()
+
 # 创建数据库表
 create_tables()
+
 # 导入子路由
-app.include_router(studentController.stu_router, tags=["学生模块"])
+app.include_router(studentController.stu_router, prefix="/students", tags=["学生模块"])
 
 
 if __name__ == '__main__':

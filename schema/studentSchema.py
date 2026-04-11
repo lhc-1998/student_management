@@ -1,29 +1,44 @@
 from pydantic import BaseModel, Field
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
-class StudentCreate(BaseModel):
-    student_id: str = Field(..., description="学生ID", min_length=1, max_length=50)
-    class_id: str = Field(..., description="班级ID", min_length=1, max_length=50)
-    name: str = Field(..., description="学生姓名", min_length=1, max_length=100)
-    native_place: Optional[str] = Field(None, description="籍贯", max_length=100)
-    graduate_school: Optional[str] = Field(None, description="毕业院校", max_length=255)
-    major: Optional[str] = Field(None, description="专业", max_length=100)
-    enrollment_date: Optional[date] = Field(None, description="入学时间")
-    graduation_date: Optional[date] = Field(None, description="毕业时间")
-    education_level: Optional[str] = Field(None, description="学历", max_length=50)
-    age: Optional[int] = Field(None, description="年龄", ge=0, le=100)
-    gender: Optional[str] = Field(None, description="性别", max_length=10)
+class StudentBase(BaseModel):
+    student_id: str = Field(..., description="学生学号")
+    name: str = Field(..., description="学生姓名")
+    class_id: str = Field(..., description="班级 ID")
+    advisor_id: Optional[str] = Field(None, description="顾问教师 ID")
+    age: Optional[int] = Field(None, description="年龄")
+    gender: Optional[str] = Field(None, description="性别")
+    hometown: Optional[str] = Field(None, description="籍贯")
+    school: Optional[str] = Field(None, description="毕业院校")
+    major: Optional[str] = Field(None, description="专业")
+    enrollment_date: Optional[date] = Field(None, description="入学日期")
+    graduation_date: Optional[date] = Field(None, description="毕业日期")
+    education: Optional[str] = Field(None, description="学历")
 
-class StudentUpdata(BaseModel):
-    # student_id: str = Field(..., description="学生ID", min_length=1, max_length=50)
-    class_id: str = Field(..., description="班级ID", min_length=1, max_length=50)
-    name: str = Field(..., description="学生姓名", min_length=1, max_length=100)
-    native_place: Optional[str] = Field(None, description="籍贯", max_length=100)
-    graduate_school: Optional[str] = Field(None, description="毕业院校", max_length=255)
-    major: Optional[str] = Field(None, description="专业", max_length=100)
-    enrollment_date: Optional[date] = Field(None, description="入学时间")
-    graduation_date: Optional[date] = Field(None, description="毕业时间")
-    education_level: Optional[str] = Field(None, description="学历", max_length=50)
-    age: Optional[int] = Field(None, description="年龄", ge=0, le=100)
-    gender: Optional[str] = Field(None, description="性别", max_length=10)
+class StudentCreate(StudentBase):
+    pass
+
+class StudentUpdate(BaseModel):
+    student_id: Optional[str] = None
+    name: Optional[str] = None
+    class_id: Optional[str] = None
+    advisor_id: Optional[str] = None
+    age: Optional[int] = None
+    gender: Optional[str] = None
+    hometown: Optional[str] = None
+    school: Optional[str] = None
+    major: Optional[str] = None
+    enrollment_date: Optional[date] = None
+    graduation_date: Optional[date] = None
+    education: Optional[str] = None
+
+
+
+class StudentResponse(StudentBase):
+    id: int
+    create_time: datetime
+    update_time: datetime
+
+    class Config:
+        from_attributes = True
