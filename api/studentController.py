@@ -4,6 +4,7 @@
 from config.database import get_db
 from fastapi import APIRouter, Depends
 from dao import studentDao
+from model.studentsInfo import StudentsInfo
 
 student_router = APIRouter()
 
@@ -14,7 +15,7 @@ student_router = APIRouter()
 @student_router.get("/students",description="查询学生列表（分页）")
 async def get_students(skip: int = 0, limit: int = 10, db=Depends(get_db)):
     try:
-        ls = studentDao.get_students(skip, limit, db)
+        ls: list[StudentsInfo] = studentDao.get_students(skip, limit, db)
 
         if ls and len(ls) > 0:
             return {"message": "查询成功", "code": 200, "data": ls}

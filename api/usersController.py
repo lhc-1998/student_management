@@ -7,7 +7,7 @@ user_router = APIRouter()
 @user_router.get("/users")
 async def get_users(skip:int, limit:int, db = Depends(get_db)):
     try:
-        ls = users_dao.get_users(db, skip, limit)
+        ls = usersDao.get_users(skip, limit, db)
 
         if ls and len(ls) > 0:
             # 应该返回响应体模型
