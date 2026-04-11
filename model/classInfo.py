@@ -2,7 +2,7 @@
 班级信息表
 """
 from sqlalchemy import Column, Integer, String, UniqueConstraint, Index, DateTime
-from model.baseModel import BaseModel
+from model.baseSqlModel import BaseModel
 
 
 class ClassesInfo(BaseModel):

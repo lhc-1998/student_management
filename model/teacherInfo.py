@@ -2,7 +2,7 @@
 教师信息表
 """
 from sqlalchemy import Column, Integer, String, UniqueConstraint, Index
-from model.baseModel import BaseModel
+from model.baseSqlModel import BaseModel
 
 class TeacherInfo(BaseModel):
     __tablename__ = "teacher_info"

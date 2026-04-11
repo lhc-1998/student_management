@@ -2,7 +2,7 @@
 就业信息表
 """
 from sqlalchemy import Column, Integer, String, Date, DECIMAL, ForeignKey, Index
-from model.baseModel import BaseModel
+from model.baseSqlModel import BaseModel
 
 
 class EmploymentInfo(BaseModel):

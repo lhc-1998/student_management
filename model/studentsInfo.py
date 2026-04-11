@@ -2,7 +2,7 @@
 学生信息表
 """
 from sqlalchemy import Column, Integer, String, UniqueConstraint, Index, Date
-from model.baseModel import BaseModel
+from model.baseSqlModel import BaseModel
 
 
 class StudentsInfo(BaseModel):

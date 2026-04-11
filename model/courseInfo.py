@@ -2,7 +2,7 @@
 课程信息表
 """
 from sqlalchemy import Column, Integer, String, DateTime, UniqueConstraint, Index
-from model.baseModel import BaseModel
+from model.baseSqlModel import BaseModel
 
 
 class CourseInfo(BaseModel):

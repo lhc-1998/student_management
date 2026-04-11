@@ -1,4 +1,4 @@
-from . import baseModel
+from . import baseSqlModel
 from . import users
 from . import classInfo
 from . import studentsInfo
