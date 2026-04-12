@@ -16,6 +16,16 @@
         <el-form-item label="班级名称">
           <el-input v-model="searchForm.class_name" placeholder="请输入班级名称" />
         </el-form-item>
+        <el-form-item label="选择班级">
+          <el-select v-model="selectedClass" placeholder="请选择班级" @change="handleClassChange">
+            <el-option
+              v-for="cls in classes"
+              :key="cls.class_id"
+              :label="cls.class_name"
+              :value="cls"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="教师姓名">
           <el-input v-model="searchForm.teacher_name" placeholder="请输入教师姓名" />
         </el-form-item>
@@ -39,29 +49,18 @@
         </div>
       </template>
 
-      <!-- 班级选择 -->
-      <el-form :inline="true" :model="classForm" class="class-select-form">
-        <el-form-item label="选择班级">
-          <el-select v-model="selectedClass" placeholder="请选择班级" @change="handleClassChange">
-            <el-option
-              v-for="cls in classes"
-              :key="cls.class_id"
-              :label="cls.class_name"
-              :value="cls"
-            />
-          </el-select>
-        </el-form-item>
-      </el-form>
-
       <!-- 教师列表 -->
       <el-table
         v-if="selectedClass"
-        :data="teachers"
+        :data="paginatedTeachers"
         style="width: 100%"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
+        <el-table-column prop="class_id" label="班级ID" width="120" />
+        <el-table-column prop="class_name" label="班级名称" width="150" />
         <el-table-column prop="course_id" label="课程ID" width="120" />
+        <el-table-column prop="course_name" label="课程名称" width="150" />
         <el-table-column prop="teacher_id" label="教师ID" width="120" />
         <el-table-column prop="teacher_name" label="教师姓名" width="150" />
         <el-table-column prop="start_time" label="开始时间" width="180">
@@ -85,6 +84,19 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <!-- 分页组件 -->
+      <div v-if="selectedClass" class="pagination-container">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
 
       <!-- 无班级提示 -->
       <div v-else class="no-class-tip">
@@ -195,6 +207,11 @@ const dialogTitle = ref('新增授课教师')
 const teacherFormRef = ref(null)
 const currentTeacher = ref(null)
 
+// 分页相关变量
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+
 // 格式化日期时间
 const formatDateTime = (dateTime) => {
   if (!dateTime) return ''
@@ -209,12 +226,35 @@ const formatDateTime = (dateTime) => {
   })
 }
 
+// 分页数据计算属性
+const paginatedTeachers = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return teachers.value.slice(start, end)
+})
+
+// 分页处理
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  currentPage.value = 1
+}
+
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+}
+
 // 处理班级选择变化
 const handleClassChange = async () => {
   if (selectedClass.value) {
     await getClassTeachers(selectedClass.value.class_id)
+    // 重置分页参数
+    currentPage.value = 1
+    pageSize.value = 10
   } else {
-    teachers.value = []
+    await getAllClassTeachers()
+    // 重置分页参数
+    currentPage.value = 1
+    pageSize.value = 10
   }
 }
 
@@ -244,10 +284,42 @@ const getTeachingTeachers = async () => {
 const getClassTeachers = async (classId) => {
   try {
     const res = await getClassCoursesByClassId(classId)
-    teachers.value = res.data || []
+    const classTeachers = res.data || []
+    // 为每个教师添加班级信息
+    const selectedClassInfo = classes.value.find(cls => cls.class_id === classId)
+    if (selectedClassInfo) {
+      classTeachers.forEach(teacher => {
+        teacher.class_id = selectedClassInfo.class_id
+        teacher.class_name = selectedClassInfo.class_name
+      })
+    }
+    teachers.value = classTeachers
+    total.value = teachers.value.length
   } catch (error) {
     console.error('获取班级授课老师信息失败:', error)
     ElMessage.error('获取班级授课老师信息失败')
+  }
+}
+
+// 获取所有班级的授课老师信息
+const getAllClassTeachers = async () => {
+  try {
+    const allTeachers = []
+    for (const cls of classes.value) {
+      const res = await getClassCoursesByClassId(cls.class_id)
+      const classTeachers = res.data || []
+      // 为每个教师添加班级信息
+      classTeachers.forEach(teacher => {
+        teacher.class_id = cls.class_id
+        teacher.class_name = cls.class_name
+      })
+      allTeachers.push(...classTeachers)
+    }
+    teachers.value = allTeachers
+    total.value = teachers.value.length
+  } catch (error) {
+    console.error('获取所有班级授课老师信息失败:', error)
+    ElMessage.error('获取所有班级授课老师信息失败')
   }
 }
 
@@ -322,6 +394,7 @@ const handleDeleteTeacher = (row) => {
       await deleteClassCourse(row.id)
       ElMessage.success('删除成功')
       await getClassTeachers(selectedClass.value.class_id)
+      // 保持分页参数不变
     } catch (error) {
       console.error('删除授课教师失败:', error)
       ElMessage.error('删除失败')
@@ -344,6 +417,7 @@ const handleBatchDelete = () => {
       ElMessage.success('批量删除成功')
       await getClassTeachers(selectedClass.value.class_id)
       selectedTeachers.value = []
+      // 保持分页参数不变
     } catch (error) {
       console.error('批量删除授课教师失败:', error)
       ElMessage.error('批量删除失败')
@@ -407,6 +481,7 @@ const handleFormSubmit = async () => {
     
     dialogVisible.value = false
     await getClassTeachers(classId)
+    // 保持分页参数不变
   } catch (error) {
     console.error('提交表单失败:', error)
     ElMessage.error('操作失败')
@@ -417,6 +492,8 @@ const handleFormSubmit = async () => {
 onMounted(async () => {
   await getClassList()
   await getTeachingTeachers()
+  // 默认获取所有班级的授课老师信息
+  await getAllClassTeachers()
 })
 </script>
 
@@ -454,6 +531,12 @@ onMounted(async () => {
   padding: 50px 0;
   color: #909399;
   font-size: 16px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
 }
 
 .dialog-footer {

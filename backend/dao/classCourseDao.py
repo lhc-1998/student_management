@@ -1,5 +1,6 @@
 from model.classToCourseInfo import ClassCourse
 from model.teacherInfo import TeacherInfo, TeacherRole
+from model.courseInfo import CourseInfo
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
@@ -14,28 +15,44 @@ def _add_teacher_name(class_course, db):
             class_course.teacher_name = class_course.teacher_id
     return class_course
 
+def _add_course_name(class_course, db):
+    """为班级课程关联对象添加课程名称"""
+    if class_course:
+        course = db.query(CourseInfo).filter(CourseInfo.course_id == class_course.course_id, CourseInfo.is_deleted == 0).first()
+        if course:
+            class_course.course_name = course.course_name
+        else:
+            class_course.course_name = class_course.course_id
+    return class_course
+
+def _add_related_info(class_course, db):
+    """为班级课程关联对象添加相关信息"""
+    class_course = _add_teacher_name(class_course, db)
+    class_course = _add_course_name(class_course, db)
+    return class_course
+
 def get_class_courses(db: Session, skip: int = 0, limit: int = 10):
     """获取班级课程关联列表"""
     class_courses = db.query(ClassCourse).filter(ClassCourse.is_deleted == 0).offset(skip).limit(limit).all()
-    return [_add_teacher_name(course, db) for course in class_courses]
+    return [_add_related_info(course, db) for course in class_courses]
 
 
 def get_class_course_by_id(db: Session, id: int):
     """通过ID获取班级课程关联"""
     class_course = db.query(ClassCourse).filter(ClassCourse.id == id, ClassCourse.is_deleted == 0).first()
-    return _add_teacher_name(class_course, db)
+    return _add_related_info(class_course, db)
 
 
 def get_class_courses_by_class_id(db: Session, class_id: str):
     """通过班级ID获取课程关联"""
     class_courses = db.query(ClassCourse).filter(ClassCourse.class_id == class_id, ClassCourse.is_deleted == 0).all()
-    return [_add_teacher_name(course, db) for course in class_courses]
+    return [_add_related_info(course, db) for course in class_courses]
 
 
 def get_class_courses_by_course_id(db: Session, course_id: str):
     """通过课程ID获取班级关联"""
     class_courses = db.query(ClassCourse).filter(ClassCourse.course_id == course_id, ClassCourse.is_deleted == 0).all()
-    return [_add_teacher_name(course, db) for course in class_courses]
+    return [_add_related_info(course, db) for course in class_courses]
 
 
 def validate_teacher_type(db: Session, teacher_id: str, required_role: TeacherRole):
@@ -134,8 +151,8 @@ def batch_create_class_courses(db: Session, class_courses):
             db.add(db_class_course)
             created_courses.append(db_class_course)
         db.commit()
-        # 为创建的课程关联添加教师姓名
-        return [_add_teacher_name(course, db) for course in created_courses]
+        # 为创建的课程关联添加相关信息（教师姓名和课程名称）
+        return [_add_related_info(course, db) for course in created_courses]
     except Exception as e:
         db.rollback()
         raise e
@@ -181,8 +198,8 @@ def batch_update_class_courses(db: Session, class_courses):
             
             updated_courses.append(db_class_course)
         db.commit()
-        # 为更新的课程关联添加教师姓名
-        return [_add_teacher_name(course, db) for course in updated_courses]
+        # 为更新的课程关联添加相关信息（教师姓名和课程名称）
+        return [_add_related_info(course, db) for course in updated_courses]
     except Exception as e:
         db.rollback()
         raise e
@@ -219,4 +236,4 @@ def get_class_courses_by_filters(db: Session, filters):
         query = query.filter(ClassCourse.end_time <= filters['end_time'])
     
     class_courses = query.all()
-    return [_add_teacher_name(course, db) for course in class_courses]
+    return [_add_related_info(course, db) for course in class_courses]

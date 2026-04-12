@@ -29,6 +29,7 @@ class ClassCourseResponse(ClassCourseBase):
     update_time: datetime = Field(..., description="更新时间")
     is_deleted: int = Field(..., description="删除标记")
     teacher_name: Optional[str] = Field(None, description="授课老师姓名")
+    course_name: Optional[str] = Field(None, description="课程名称")
 
     class Config:
         from_attributes = True
