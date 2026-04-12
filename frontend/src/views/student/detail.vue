@@ -16,11 +16,11 @@
             <el-form-item label="姓名">
               <el-input v-model="student.name" disabled />
             </el-form-item>
-            <el-form-item label="班级ID">
-              <el-input v-model="student.class_id" disabled />
+            <el-form-item label="班级">
+              <el-input :value="student.class_name || student.class_id" disabled />
             </el-form-item>
-            <el-form-item label="顾问教师ID">
-              <el-input v-model="student.advisor_id" disabled />
+            <el-form-item label="顾问教师">
+              <el-input :value="student.advisor_name || student.advisor_id" disabled />
             </el-form-item>
             <el-form-item label="年龄">
               <el-input v-model="student.age" disabled />

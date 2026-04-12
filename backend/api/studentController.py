@@ -45,6 +45,8 @@ async def create_student(student: StudentCreate, db: Session = Depends(get_db)):
             return BaseResponse.error(code=400, message="Student ID already registered")
         new_student = studentDao.create_student(db=db, student_in=student)
         return BaseResponse.success(message="创建成功", data=new_student)
+    except ValueError as e:
+        return BaseResponse.error(code=400, message=str(e))
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
@@ -59,6 +61,8 @@ async def update_student(student_id: str, student: StudentUpdate, db: Session = 
             return BaseResponse.error(code=404, message="Student not found")
         updated_student = studentDao.update_student(db=db, db_student=db_student, student_in=student)
         return BaseResponse.success(message="更新成功", data=updated_student)
+    except ValueError as e:
+        return BaseResponse.error(code=400, message=str(e))
     except Exception as e:
         return BaseResponse.error(message=str(e))
 

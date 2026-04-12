@@ -1,6 +1,7 @@
 from db.database import get_db
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from dao import teacherDao
+from model.teacherInfo import TeacherRole
 from schema.teacherSchema import TeacherCreate, TeacherUpdate, TeacherResponse
 from schema.base_response import BaseResponse
 from sqlalchemy.orm import Session
@@ -9,9 +10,12 @@ from typing import List
 teacher_router = APIRouter(prefix="/teachers", tags=["教师管理"])
 
 @teacher_router.get("/", response_model=BaseResponse[List[TeacherResponse]], description="获取教师列表")
-async def get_teachers(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+async def get_teachers(skip: int = 0, limit: int = 10, role: int = None, db: Session = Depends(get_db)):
     try:
-        ls = teacherDao.get_teachers(skip, limit, db)
+        if role:
+            ls = teacherDao.get_teachers_by_role(role, db)
+        else:
+            ls = teacherDao.get_teachers(skip, limit, db)
         return BaseResponse.success(data=ls)
     except Exception as e:
         return BaseResponse.error(message=str(e))

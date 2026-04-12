@@ -36,7 +36,8 @@ class StudentUpdate(BaseModel):
 
 
 class StudentResponse(StudentBase):
-    pass
+    class_name: Optional[str] = Field(None, description="班级名称")
+    advisor_name: Optional[str] = Field(None, description="顾问教师姓名")
 
     class Config:
         from_attributes = True

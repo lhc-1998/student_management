@@ -1,4 +1,6 @@
 from model.studentsInfo import StudentsInfo
+from model.teacherInfo import TeacherInfo, TeacherRole
+from model.classInfo import ClassesInfo
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from schema.studentSchema import StudentCreate, StudentUpdate
@@ -6,33 +8,81 @@ from schema.studentSchema import StudentCreate, StudentUpdate
 """
 获取学生列表，支持分页
 """
+def _add_related_info(db: Session, student):
+    """为学生对象添加关联信息"""
+    if student:
+        # 添加班级名称
+        if student.class_id:
+            class_info = db.query(ClassesInfo).filter(ClassesInfo.class_id == student.class_id, ClassesInfo.is_deleted == 0).first()
+            if class_info:
+                student.class_name = class_info.class_name
+            else:
+                student.class_name = None
+        # 添加顾问老师名字
+        if student.advisor_id:
+            teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == student.advisor_id, TeacherInfo.is_deleted == 0).first()
+            if teacher:
+                student.advisor_name = teacher.name
+            else:
+                student.advisor_name = None
+    return student
+
 def get_students(db: Session, skip: int = 0, limit: int = 10):
-    return db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0).offset(skip).limit(limit).all()
+    students = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0).offset(skip).limit(limit).all()
+    return [_add_related_info(db, student) for student in students]
 
 
 # 查询单个（通过学生学号 student_id）
 def get_stu_by_stuid(db: Session, student_id: str):
-    return db.query(StudentsInfo).filter(StudentsInfo.student_id == student_id, StudentsInfo.is_deleted == 0).first()
+    student = db.query(StudentsInfo).filter(StudentsInfo.student_id == student_id, StudentsInfo.is_deleted == 0).first()
+    return _add_related_info(db, student)
 
-# 创建学生
+
+
+def validate_advisor_type(db: Session, advisor_id: str):
+    """验证顾问教师类型是否符合要求"""
+    if not advisor_id:
+        return True, ""
+    teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == advisor_id, TeacherInfo.is_deleted == 0).first()
+    if not teacher:
+        return False, "顾问教师不存在"
+    if teacher.role != TeacherRole.CONSULTANT.code:
+        return False, "教师类型必须为顾问"
+    return True, ""
+
 def create_student(db: Session, student_in: StudentCreate):
+    """创建学生"""
+    # 验证顾问教师类型
+    if student_in.advisor_id:
+        valid, message = validate_advisor_type(db, student_in.advisor_id)
+        if not valid:
+            raise ValueError(message)
+    
     db_student = StudentsInfo(**student_in.model_dump())
     db.add(db_student)
     db.commit()
     db.refresh(db_student)
     return db_student
 
-# 修改学生
+
 def update_student(db: Session, db_student: StudentsInfo, student_in: StudentUpdate) -> StudentsInfo:
+    """修改学生"""
     update_data = student_in.model_dump(exclude_unset=True)
+    
+    # 验证顾问教师类型
+    if 'advisor_id' in update_data:
+        valid, message = validate_advisor_type(db, update_data['advisor_id'])
+        if not valid:
+            raise ValueError(message)
+    
     for field, value in update_data.items():
         setattr(db_student, field, value)
     db.commit()
     db.refresh(db_student)
     return db_student
 
-# 删除学生（逻辑删除）
 def delete_student(db: Session, db_student: StudentsInfo) -> StudentsInfo:
+    """删除学生（逻辑删除）"""
     db_student.is_deleted = 1
     db.commit()
     db.refresh(db_student)

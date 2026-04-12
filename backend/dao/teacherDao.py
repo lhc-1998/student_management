@@ -12,6 +12,11 @@ def get_teachers(skip: int, limit: int, db: Session):
     teachers = db.query(TeacherInfo).filter(TeacherInfo.is_deleted == 0).offset(skip).limit(limit).all()
     return [_add_role_name(teacher) for teacher in teachers]
 
+def get_teachers_by_role(role: int, db: Session):
+    """按教师类型获取教师列表"""
+    teachers = db.query(TeacherInfo).filter(TeacherInfo.role == role, TeacherInfo.is_deleted == 0).all()
+    return [_add_role_name(teacher) for teacher in teachers]
+
 def get_teacher_by_id(id: int, db: Session):
     teacher = db.query(TeacherInfo).filter(TeacherInfo.id == id, TeacherInfo.is_deleted == 0).first()
     return _add_role_name(teacher)
