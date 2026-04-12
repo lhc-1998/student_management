@@ -11,11 +11,7 @@ app = FastAPI()
 # 配置CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # 前端开发服务器
-        "http://localhost:8080",
-        "https://yourdomain.com",  # 生产环境域名
-    ],
+    allow_origins=["*"],  # 允许所有HTTP地址访问
     allow_credentials=True,  # 允许发送凭据（cookies、认证头部等）
     allow_methods=["*"],  # 允许所有HTTP方法
     # 或指定方法：allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]

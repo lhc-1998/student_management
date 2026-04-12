@@ -16,13 +16,36 @@ async def get_scores(skip: int = 0, limit: int = 10, db: Session = Depends(get_d
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@score_router.get("/{id}", response_model=BaseResponse[ScoreResponse])
-async def get_score(id: int, db: Session = Depends(get_db)):
+@score_router.get("/stats", response_model=BaseResponse[List[dict]], description="获取成绩分布统计")
+async def get_score_stats(db: Session = Depends(get_db)):
     try:
-        score = scoreDao.get_score_by_id(id, db)
-        if score:
-            return BaseResponse.success(data=score)
-        return BaseResponse.error(code=404, message="成绩不存在")
+        # 从数据库获取所有成绩
+        from model.scoreInfo import GradeReport
+        scores = db.query(GradeReport).filter(GradeReport.is_deleted == 0).all()
+        
+        # 初始化成绩区间计数
+        ranges = [
+            {"range": "0-60", "count": 0},
+            {"range": "60-70", "count": 0},
+            {"range": "70-80", "count": 0},
+            {"range": "80-90", "count": 0},
+            {"range": "90-100", "count": 0}
+        ]
+        
+        # 统计每个区间的成绩数量
+        for score in scores:
+            if score.score < 60:
+                ranges[0]["count"] += 1
+            elif score.score < 70:
+                ranges[1]["count"] += 1
+            elif score.score < 80:
+                ranges[2]["count"] += 1
+            elif score.score < 90:
+                ranges[3]["count"] += 1
+            else:
+                ranges[4]["count"] += 1
+        
+        return BaseResponse.success(data=ranges)
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
@@ -31,6 +54,16 @@ async def get_student_scores(student_id: str, db: Session = Depends(get_db)):
     try:
         ls = scoreDao.get_scores_by_student(student_id, db)
         return BaseResponse.success(data=ls)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@score_router.get("/{id}", response_model=BaseResponse[ScoreResponse])
+async def get_score(id: int, db: Session = Depends(get_db)):
+    try:
+        score = scoreDao.get_score_by_id(id, db)
+        if score:
+            return BaseResponse.success(data=score)
+        return BaseResponse.error(code=404, message="成绩不存在")
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
@@ -59,22 +92,5 @@ async def delete_score(id: int, db: Session = Depends(get_db)):
         if result:
             return BaseResponse.success(message="删除成功")
         return BaseResponse.error(code=404, message="成绩不存在")
-    except Exception as e:
-        return BaseResponse.error(message=str(e))
-
-"""
-获取成绩分布统计
-"""
-@score_router.get("/stats", response_model=BaseResponse, description="获取成绩分布统计")
-async def get_score_stats(db: Session = Depends(get_db)):
-    try:
-        # 简化实现，返回模拟数据
-        return BaseResponse.success(data=[
-            {"range": "0-60", "count": 2},
-            {"range": "60-70", "count": 3},
-            {"range": "70-80", "count": 4},
-            {"range": "80-90", "count": 3},
-            {"range": "90-100", "count": 2}
-        ])
     except Exception as e:
         return BaseResponse.error(message=str(e))

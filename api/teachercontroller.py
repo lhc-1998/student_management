@@ -8,7 +8,7 @@ from typing import List
 
 teacher_router = APIRouter(prefix="/teachers", tags=["教师管理"])
 
-@teacher_router.get("/", response_model=BaseResponse[List[TeacherResponse]])
+@teacher_router.get("/", response_model=BaseResponse[List[TeacherResponse]], description="获取教师列表")
 async def get_teachers(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
     try:
         ls = teacherDao.get_teachers(skip, limit, db)
@@ -16,7 +16,7 @@ async def get_teachers(skip: int = 0, limit: int = 10, db: Session = Depends(get
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.get("/{id}", response_model=BaseResponse[TeacherResponse])
+@teacher_router.get("/{id}", response_model=BaseResponse[TeacherResponse], description="获取教师详情")
 async def get_teacher(id: int, db: Session = Depends(get_db)):
     try:
         teacher = teacherDao.get_teacher_by_id(id, db)
@@ -26,7 +26,7 @@ async def get_teacher(id: int, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.post("/", response_model=BaseResponse[TeacherResponse])
+@teacher_router.post("/", response_model=BaseResponse[TeacherResponse], description="创建教师")
 async def create_teacher(teacher: TeacherCreate, db: Session = Depends(get_db)):
     try:
         # 检查工号是否已存在
@@ -38,7 +38,7 @@ async def create_teacher(teacher: TeacherCreate, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.put("/{id}", response_model=BaseResponse[TeacherResponse])
+@teacher_router.put("/{id}", response_model=BaseResponse[TeacherResponse], description="更新教师信息")
 async def update_teacher(id: int, teacher: TeacherUpdate, db: Session = Depends(get_db)):
     try:
         updated_teacher = teacherDao.update_teacher(id, teacher, db)
@@ -48,7 +48,7 @@ async def update_teacher(id: int, teacher: TeacherUpdate, db: Session = Depends(
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.delete("/{id}", response_model=BaseResponse)
+@teacher_router.delete("/{id}", response_model=BaseResponse, description="删除教师")
 async def delete_teacher(id: int, db: Session = Depends(get_db)):
     try:
         result = teacherDao.delete_teacher(id, db)
