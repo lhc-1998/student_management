@@ -244,11 +244,22 @@ onMounted(() => {
 <style scoped>
 .class-detail {
   width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+:deep(.el-card__body) {
+  padding: 20px;
+}
+
+/* 确保图表容器占满卡片 */
+.el-card .my-chart {
+  margin-bottom: 0;
 }
 </style>

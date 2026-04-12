@@ -77,6 +77,17 @@ dmypy.json
 # Pyre type checker
 .pyre/
 
+# Backend
+# 忽略后端的Python缓存
+backend/__pycache__/
+# 忽略后端的虚拟环境
+backend/venv/
+backend/ENV/
+backend/env/
+backend/.venv
+# 忽略后端的环境变量文件
+backend/.env
+
 # Frontend
 # 忽略前端的依赖目录
 frontend/node_modules/
