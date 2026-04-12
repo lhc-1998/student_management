@@ -3,7 +3,7 @@ import service from './axios'
 // 获取成绩列表
 export const getScores = (params) => {
   return service({
-    url: '/scores',
+    url: '/scores/',
     method: 'get',
     params
   })
@@ -28,7 +28,7 @@ export const getStudentScores = (studentId) => {
 // 创建成绩
 export const createScore = (data) => {
   return service({
-    url: '/scores',
+    url: '/scores/',
     method: 'post',
     data
   })
@@ -80,5 +80,32 @@ export const getClassAverageScores = () => {
   return service({
     url: '/scores/class-average',
     method: 'get'
+  })
+}
+
+// 获取班级某次考试的平均分
+export const getClassAverageScore = (class_id, exam_sequence) => {
+  return service({
+    url: '/scores/class/average',
+    method: 'get',
+    params: { class_id, exam_sequence }
+  })
+}
+
+// 获取学生的考试次数，并根据分数筛选
+export const getStudentExamCount = (student_id, min_score, max_score) => {
+  return service({
+    url: '/scores/student/exams',
+    method: 'get',
+    params: { student_id, min_score, max_score }
+  })
+}
+
+// 获取所有考试成绩均达到指定分数阈值以上的学生
+export const getStudentsAboveThreshold = (threshold) => {
+  return service({
+    url: '/scores/students/above-threshold',
+    method: 'get',
+    params: { threshold }
   })
 }

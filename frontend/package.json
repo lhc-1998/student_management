@@ -12,6 +12,7 @@
     "vite": "^8.0.4"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@vitejs/plugin-vue": "^6.0.5",
     "axios": "^1.15.0",
     "echarts": "^6.0.0",
