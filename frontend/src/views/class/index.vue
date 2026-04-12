@@ -64,6 +64,8 @@ import { useRouter } from 'vue-router'
 import MyTable from '@/components/MyTable.vue'
 import MyForm from '@/components/MyForm.vue'
 import { getClasses, createClass, updateClass, deleteClass } from '@/api/class'
+import { getClassCoursesByClassId } from '@/api/classCourse'
+import { getTeachers } from '@/api/teacher'
 import { Plus } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -80,6 +82,8 @@ const loading = ref(false)
 const total = ref(0)
 const currentPage = ref(1)
 const pageSize = ref(10)
+const teacherMap = ref(new Map())
+const classCourseMap = ref(new Map())
 
 // 对话框
 const dialogVisible = ref(false)
@@ -119,6 +123,15 @@ const columns = [
   { prop: 'class_id', label: '班级ID', width: '120' },
   { prop: 'class_name', label: '班级名称', width: '150' },
   { prop: 'teacher_id', label: '班主任ID', width: '120' },
+  { 
+    prop: 'course_teachers', 
+    label: '授课老师', 
+    width: '200',
+    formatter: (row) => {
+      const courseTeachers = classCourseMap.value.get(row.class_id) || []
+      return courseTeachers.map(item => item.teacher_name).join(', ')
+    }
+  },
   { prop: 'start_date', label: '开班时间', width: '150' }
 ]
 
@@ -126,13 +139,61 @@ const columns = [
 const getClassList = async () => {
   loading.value = true
   try {
+    // 获取所有教师信息，建立教师ID到教师信息的映射
+    await getTeachersInfo()
+    
     const res = await getClasses({ skip: (currentPage.value - 1) * pageSize.value, limit: pageSize.value })
-    classes.value = res.data || []
-    total.value = res.data?.length || 0
+    const classList = res.data || []
+    
+    // 为每个班级获取课程关联信息，即授课老师信息
+    for (const cls of classList) {
+      await getClassCourseTeachers(cls.class_id)
+    }
+    
+    classes.value = classList
+    total.value = classes.value.length
   } catch (error) {
     console.error('获取班级列表失败:', error)
   } finally {
     loading.value = false
+  }
+}
+
+// 获取所有教师信息，建立教师ID到教师信息的映射
+const getTeachersInfo = async () => {
+  try {
+    const res = await getTeachers()
+    if (res.data) {
+      // 清空现有映射
+      teacherMap.value.clear()
+      // 建立教师ID到教师信息的映射
+      res.data.forEach(teacher => {
+        teacherMap.value.set(teacher.teacher_id, teacher)
+      })
+    }
+  } catch (error) {
+    console.error('获取教师信息失败:', error)
+  }
+}
+
+// 获取班级的课程关联信息，即授课老师信息
+const getClassCourseTeachers = async (classId) => {
+  try {
+    const res = await getClassCoursesByClassId(classId)
+    if (res.data) {
+      // 处理课程关联信息，添加教师姓名
+      const courseTeachers = res.data.map(item => {
+        const teacher = teacherMap.value.get(item.teacher_id)
+        return {
+          ...item,
+          teacher_name: teacher ? teacher.name : item.teacher_id
+        }
+      })
+      // 存储班级的课程关联信息
+      classCourseMap.value.set(classId, courseTeachers)
+    }
+  } catch (error) {
+    console.error('获取班级课程关联信息失败:', error)
   }
 }
 

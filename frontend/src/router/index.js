@@ -48,6 +48,14 @@ const routes = [
         }
       },
       {
+        path: 'classes/teachers',
+        name: 'ClassTeachers',
+        component: () => import('../views/class/teachers.vue'),
+        meta: {
+          title: '班级授课教师管理'
+        }
+      },
+      {
         path: 'scores',
         name: 'Scores',
         component: () => import('../views/score/index.vue'),

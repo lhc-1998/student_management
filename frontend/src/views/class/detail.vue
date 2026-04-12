@@ -22,6 +22,12 @@
             <el-form-item label="开班时间">
               <el-input v-model="classInfo.start_date" disabled />
             </el-form-item>
+            <el-form-item label="授课老师">
+              <el-input 
+                :value="courseTeachers.map(item => item.teacher_name).join(', ').length > 0 ? courseTeachers.map(item => item.teacher_name).join(', ') : '无'" 
+                disabled 
+              />
+            </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="总人数">
@@ -103,6 +109,8 @@ import MyChart from '@/components/MyChart.vue'
 import { getClassById, getClassStats } from '@/api/class'
 import { getStudents } from '@/api/student'
 import { getEmploymentList } from '@/api/employment'
+import { getClassCoursesByClassId } from '@/api/classCourse'
+import { getTeachers } from '@/api/teacher'
 
 const router = useRouter()
 const route = useRoute()
@@ -114,6 +122,8 @@ const loading = ref(false)
 const studentTotal = ref(0)
 const currentPage = ref(1)
 const pageSize = ref(10)
+const courseTeachers = ref([])
+const teacherMap = ref(new Map())
 
 // 图表数据
 const genderStatsData = computed(() => {
@@ -173,6 +183,12 @@ const getClassDetail = async () => {
     console.log('班级详情响应:', classRes)
     classInfo.value = classRes.data || {}
 
+    // 获取所有教师信息，建立教师ID到教师信息的映射
+    await getTeachersInfo()
+
+    // 获取班级的课程关联信息，即授课老师信息
+    await getClassCourseTeachers(classId)
+
     // 获取班级学生列表
     await getClassStudents()
 
@@ -182,6 +198,42 @@ const getClassDetail = async () => {
     console.error('获取班级详情失败:', error)
   } finally {
     loading.value = false
+  }
+}
+
+// 获取所有教师信息，建立教师ID到教师信息的映射
+const getTeachersInfo = async () => {
+  try {
+    const res = await getTeachers()
+    if (res.data) {
+      // 清空现有映射
+      teacherMap.value.clear()
+      // 建立教师ID到教师信息的映射
+      res.data.forEach(teacher => {
+        teacherMap.value.set(teacher.teacher_id, teacher)
+      })
+    }
+  } catch (error) {
+    console.error('获取教师信息失败:', error)
+  }
+}
+
+// 获取班级的课程关联信息，即授课老师信息
+const getClassCourseTeachers = async (classId) => {
+  try {
+    const res = await getClassCoursesByClassId(classId)
+    if (res.data) {
+      // 处理课程关联信息，添加教师姓名
+      courseTeachers.value = res.data.map(item => {
+        const teacher = teacherMap.value.get(item.teacher_id)
+        return {
+          ...item,
+          teacher_name: teacher ? teacher.name : item.teacher_id
+        }
+      })
+    }
+  } catch (error) {
+    console.error('获取班级课程关联信息失败:', error)
   }
 }
 

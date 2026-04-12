@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
-from api import studentController, classController, usersController, teachercontroller, courseController, employmentController, scoreController
+from api import studentController, classController, usersController, teachercontroller, courseController, employmentController, scoreController, classCourseController
 import model
 
 from db.database import create_tables
@@ -30,6 +30,7 @@ app.include_router(teachercontroller.teacher_router)
 app.include_router(courseController.course_router)
 app.include_router(employmentController.employment_router)
 app.include_router(scoreController.score_router)
+app.include_router(classCourseController.class_course_router)
 
 
 if __name__ == '__main__':

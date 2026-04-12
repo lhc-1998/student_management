@@ -22,6 +22,10 @@
             <el-icon><Collection /></el-icon>
             <span>班级管理</span>
           </el-menu-item>
+          <el-menu-item index="/classes/teachers">
+            <el-icon><UserFilled /></el-icon>
+            <span>授课教师管理</span>
+          </el-menu-item>
           <el-menu-item index="/scores">
             <el-icon><DataAnalysis /></el-icon>
             <span>成绩管理</span>
@@ -59,7 +63,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { HomeFilled, User, Collection, DataAnalysis, Reading, Briefcase, Avatar } from '@element-plus/icons-vue'
+import { HomeFilled, User, Collection, DataAnalysis, Reading, Briefcase, Avatar, UserFilled } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
