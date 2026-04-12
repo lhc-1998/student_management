@@ -6,7 +6,6 @@
 # 但保留示例文件
 !.env.example
 
-
 # Python
 __pycache__/
 *.py[cod]
@@ -77,3 +76,19 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Frontend
+# 忽略前端的依赖目录
+frontend/node_modules/
+# 忽略前端的构建产物
+frontend/dist/
+frontend/.vite/
+# 忽略前端的临时文件
+frontend/*.local
+
+# 但保留前端的配置文件和源代码
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/vite.config.js
+!frontend/index.html
+!frontend/src/
