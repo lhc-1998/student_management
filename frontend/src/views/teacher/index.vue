@@ -3,8 +3,8 @@
     <el-card shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>班主任管理</span>
-          <el-button type="primary" @click="handleAdd">添加班主任</el-button>
+          <span>老师管理</span>
+          <el-button type="primary" @click="handleAdd">添加老师</el-button>
         </div>
       </template>
       
@@ -41,7 +41,7 @@
     <!-- 添加/编辑对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="dialogType === 'add' ? '添加班主任' : '编辑班主任'"
+      :title="dialogType === 'add' ? '添加老师' : '编辑老师'"
       width="500px"
     >
       <MyForm
@@ -199,7 +199,7 @@ const handleEdit = (row) => {
 
 // 删除
 const handleDelete = (row) => {
-  ElMessageBox.confirm('确定要删除这个班主任吗？', '提示', {
+  ElMessageBox.confirm('确定要删除这个老师吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'

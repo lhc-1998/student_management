@@ -36,11 +36,11 @@
           </el-menu-item>
           <el-menu-item index="/teachers">
             <el-icon><Avatar /></el-icon>
-            <span>班主任管理</span>
+            <span>老师管理</span>
           </el-menu-item>
         </el-menu>
       </el-aside>
-      <el-container>
+      <el-container is-vertical>
         <el-header>
           <div class="header-title">{{ currentTitle }}</div>
         </el-header>
@@ -87,6 +87,7 @@ watch(
 .layout {
   height: 100vh;
   width: 100%;
+  display: flex;
 }
 
 .logo {
@@ -132,8 +133,17 @@ watch(
 }
 
 .el-container {
+  flex: 1;
   margin-left: 200px;
   height: 100vh;
+  display: flex;
+  flex-direction: row;
+}
+
+.el-container.is-vertical {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .el-header {
@@ -142,6 +152,7 @@ watch(
   display: flex;
   align-items: center;
   border-bottom: 1px solid #e4e7ed;
+  flex-shrink: 0;
 }
 
 .header-title {
@@ -154,6 +165,8 @@ watch(
   padding: 20px;
   background-color: #f5f7fa;
   overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .fade-enter-active,
