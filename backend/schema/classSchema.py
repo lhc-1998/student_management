@@ -21,7 +21,7 @@ class ClassUpdate(BaseModel):
     start_date: Optional[date] = None
 
 class ClassResponse(ClassInfoBase):
-    pass
+    teacher_name: Optional[str] = None
 
     class Config:
         from_attributes = True

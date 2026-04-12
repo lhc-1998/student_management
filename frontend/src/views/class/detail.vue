@@ -16,8 +16,8 @@
             <el-form-item label="班级名称">
               <el-input v-model="classInfo.class_name" disabled />
             </el-form-item>
-            <el-form-item label="班主任ID">
-              <el-input v-model="classInfo.teacher_id" disabled />
+            <el-form-item label="班主任">
+              <el-input :value="classInfo.teacher_name || classInfo.teacher_id" disabled />
             </el-form-item>
             <el-form-item label="开班时间">
               <el-input v-model="classInfo.start_date" disabled />
