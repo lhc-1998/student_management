@@ -16,44 +16,26 @@ def get_class_by_id(db: Session, class_id: str):
 
 
 def create_class(db: Session, class_in: ClassCreate) -> ClassesInfo:
-    try:
-        db_class = ClassesInfo(**class_in.model_dump())
-        db.add(db_class)
-        db.commit()
-        db.refresh(db_class)
-        return db_class
-    except Exception as e:
-        print(e)
-        db.rollback()
-    finally:
-        db.close()
+    db_class = ClassesInfo(**class_in.model_dump())
+    db.add(db_class)
+    db.commit()
+    db.refresh(db_class)
+    return db_class
 
 
 def update_class(db: Session, db_class: ClassesInfo, class_in: ClassUpdate):
-    try:
-        update_data = class_in.dict(exclude_unset=True)
-        for field, value in update_data.items():
-            setattr(db_class, field, value)
-        db.commit()
-        db.refresh(db_class)
-        return db_class
-    except Exception as e:
-        print(e)
-        db.rollback()
-    finally:
-        db.close()
+    update_data = class_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_class, field, value)
+    db.commit()
+    db.refresh(db_class)
+    return db_class
 
 def delete_class(db: Session, db_class: ClassesInfo) -> ClassesInfo:
-    try:
-        db_class.is_deleted = 1
-        db.commit()
-        db.refresh(db_class)
-        return db_class
-    except Exception as e:
-        print(e)
-        db.rollback()
-    finally:
-        db.close()
+    db_class.is_deleted = 1
+    db.commit()
+    db.refresh(db_class)
+    return db_class
 
 
 def get_class_stats(db: Session) -> List:

@@ -1,0 +1,59 @@
+from db.database import get_db
+from fastapi import APIRouter, Depends
+from dao import teacherDao
+from schema.teacherSchema import TeacherCreate, TeacherUpdate, TeacherResponse
+from schema.base_response import BaseResponse
+from sqlalchemy.orm import Session
+from typing import List
+
+teacher_router = APIRouter(prefix="/teachers", tags=["教师管理"])
+
+@teacher_router.get("/", response_model=BaseResponse[List[TeacherResponse]])
+async def get_teachers(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    try:
+        ls = teacherDao.get_teachers(skip, limit, db)
+        return BaseResponse.success(data=ls)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@teacher_router.get("/{id}", response_model=BaseResponse[TeacherResponse])
+async def get_teacher(id: int, db: Session = Depends(get_db)):
+    try:
+        teacher = teacherDao.get_teacher_by_id(id, db)
+        if teacher:
+            return BaseResponse.success(data=teacher)
+        return BaseResponse.error(code=404, message="教师不存在")
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@teacher_router.post("/", response_model=BaseResponse[TeacherResponse])
+async def create_teacher(teacher: TeacherCreate, db: Session = Depends(get_db)):
+    try:
+        # 检查工号是否已存在
+        exist = teacherDao.get_teacher_by_teacher_id(teacher.teacher_id, db)
+        if exist:
+            return BaseResponse.error(message="该工号已存在")
+        new_teacher = teacherDao.create_teacher(teacher, db)
+        return BaseResponse.success(message="创建成功", data=new_teacher)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@teacher_router.put("/{id}", response_model=BaseResponse[TeacherResponse])
+async def update_teacher(id: int, teacher: TeacherUpdate, db: Session = Depends(get_db)):
+    try:
+        updated_teacher = teacherDao.update_teacher(id, teacher, db)
+        if updated_teacher:
+            return BaseResponse.success(message="更新成功", data=updated_teacher)
+        return BaseResponse.error(code=404, message="教师不存在")
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@teacher_router.delete("/{id}", response_model=BaseResponse)
+async def delete_teacher(id: int, db: Session = Depends(get_db)):
+    try:
+        result = teacherDao.delete_teacher(id, db)
+        if result:
+            return BaseResponse.success(message="删除成功")
+        return BaseResponse.error(code=404, message="教师不存在")
+    except Exception as e:
+        return BaseResponse.error(message=str(e))

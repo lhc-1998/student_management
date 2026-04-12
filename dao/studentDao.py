@@ -16,45 +16,27 @@ def get_stu_by_stuid(db: Session, student_id: str):
 
 # 创建学生
 def create_student(db: Session, student_in: StudentCreate):
-    try:
-        db_student = StudentsInfo(**student_in.model_dump())
-        db.add(db_student)
-        db.commit()
-        db.refresh(db_student)
-        return db_student
-    except Exception as e:
-        print(e)
-        db.rollback()
-    finally:
-        db.close()
+    db_student = StudentsInfo(**student_in.model_dump())
+    db.add(db_student)
+    db.commit()
+    db.refresh(db_student)
+    return db_student
 
 # 修改学生
 def update_student(db: Session, db_student: StudentsInfo, student_in: StudentUpdate) -> StudentsInfo:
-    try:
-        update_data = student_in.model_dump(exclude_unset=True)
-        for field, value in update_data.items():
-            setattr(db_student, field, value)
-        db.commit()
-        db.refresh(db_student)
-        return db_student
-    except Exception as e:
-        print(e)
-        db.rollback()
-    finally:
-        db.close()
+    update_data = student_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_student, field, value)
+    db.commit()
+    db.refresh(db_student)
+    return db_student
 
 # 删除学生（逻辑删除）
 def delete_student(db: Session, db_student: StudentsInfo) -> StudentsInfo:
-    try:
-        db_student.is_deleted = 1
-        db.commit()
-        db.refresh(db_student)
-        return db_student
-    except Exception as e:
-        print(e)
-        db.rollback()
-    finally:
-        db.close()
+    db_student.is_deleted = 1
+    db.commit()
+    db.refresh(db_student)
+    return db_student
 
 def query_students(db, filters: dict = None):
     query = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0)
