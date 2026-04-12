@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from db.database import get_db
 from dao import studentDao
+from model.studentsInfo import StudentsInfo
 from schema.studentSchema import StudentCreate, StudentUpdate, StudentResponse, StudentQuery
 from schema.base_response import BaseResponse
 
@@ -90,6 +91,18 @@ async def query_students(query: StudentQuery, db: Session = Depends(get_db)):
 
         students = studentDao.query_students(db, filters)
         return BaseResponse.success(data=students)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+"""
+获取学生性别分布统计
+"""
+@stu_router.get("/stats/gender", response_model=BaseResponse, description="获取学生性别分布统计")
+async def get_student_gender_stats(db: Session = Depends(get_db)):
+    try:
+        male_count = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0, StudentsInfo.gender == "男").count()
+        female_count = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0, StudentsInfo.gender == "女").count()
+        return BaseResponse.success(data={"male": male_count, "female": female_count})
     except Exception as e:
         return BaseResponse.error(message=str(e))
 

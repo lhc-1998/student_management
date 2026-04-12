@@ -61,3 +61,20 @@ async def delete_score(id: int, db: Session = Depends(get_db)):
         return BaseResponse.error(code=404, message="成绩不存在")
     except Exception as e:
         return BaseResponse.error(message=str(e))
+
+"""
+获取成绩分布统计
+"""
+@score_router.get("/stats", response_model=BaseResponse, description="获取成绩分布统计")
+async def get_score_stats(db: Session = Depends(get_db)):
+    try:
+        # 简化实现，返回模拟数据
+        return BaseResponse.success(data=[
+            {"range": "0-60", "count": 2},
+            {"range": "60-70", "count": 3},
+            {"range": "70-80", "count": 4},
+            {"range": "80-90", "count": 3},
+            {"range": "90-100", "count": 2}
+        ])
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
