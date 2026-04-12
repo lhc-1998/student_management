@@ -76,7 +76,7 @@ const routes = [
         name: 'Teachers',
         component: () => import('../views/teacher/index.vue'),
         meta: {
-          title: '班主任管理'
+          title: '老师管理'
         }
       }
     ]

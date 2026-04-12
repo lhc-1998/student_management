@@ -1,47 +1,50 @@
 <template>
-  <div class="teacher">
-    <el-card shadow="hover">
+  <div class="teacher-management">
+    <el-card shadow="hover" class="search-card">
       <template #header>
         <div class="card-header">
           <span>老师管理</span>
-          <el-button type="primary" @click="handleAdd">添加老师</el-button>
         </div>
       </template>
       
       <div class="search-bar">
         <el-input
           v-model="searchForm.name"
-          placeholder="请输入班主任姓名"
+          placeholder="请输入老师姓名"
           style="width: 200px; margin-right: 10px"
         />
         <el-button type="primary" @click="handleSearch">搜索</el-button>
       </div>
       
-      <MyTable
-        :data="teacherList"
-        :columns="columns"
-        :loading="loading"
-        :total="total"
-        :pageSize="pageSize"
-        :currentPage="currentPage"
-        @sizeChange="handleSizeChange"
-        @currentChange="handleCurrentChange"
-      >
-        <template #action="{ row }">
-          <el-button type="primary" size="small" @click="handleEdit(row)">
-            编辑
-          </el-button>
-          <el-button type="danger" size="small" @click="handleDelete(row)">
-            删除
-          </el-button>
-        </template>
-      </MyTable>
+      <el-button type="primary" @click="handleAdd" style="margin-top: 10px;">
+        新增老师
+      </el-button>
     </el-card>
     
-    <!-- 添加/编辑对话框 -->
+    <MyTable
+      :data="teacherList"
+      :columns="columns"
+      :loading="loading"
+      :total="total"
+      :pageSize="pageSize"
+      :currentPage="currentPage"
+      @sizeChange="handleSizeChange"
+      @currentChange="handleCurrentChange"
+    >
+      <template #action="{ row }">
+        <el-button type="primary" size="small" @click="handleEdit(row)">
+          编辑
+        </el-button>
+        <el-button type="danger" size="small" @click="handleDelete(row)">
+          删除
+        </el-button>
+      </template>
+    </MyTable>
+    
+    <!-- 新增/编辑对话框 -->
     <el-dialog
       v-model="dialogVisible"
-      :title="dialogType === 'add' ? '添加老师' : '编辑老师'"
+      :title="dialogType === 'add' ? '新增老师' : '编辑老师'"
       width="500px"
     >
       <MyForm
@@ -226,7 +229,7 @@ const handleSubmit = async (formData) => {
       res = await updateTeacher(formData.id, formData)
     }
     if (res.code === 200) {
-      ElMessage.success(dialogType.value === 'add' ? '添加成功' : '更新成功')
+      ElMessage.success(dialogType.value === 'add' ? '新增成功' : '更新成功')
       dialogVisible.value = false
       getTeacherList()
     }
@@ -244,8 +247,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.teacher {
-  padding: 20px;
+.teacher-management {
+  width: 100%;
+}
+
+.search-card {
+  margin-bottom: 20px;
 }
 
 .card-header {
@@ -255,6 +262,6 @@ onMounted(() => {
 }
 
 .search-bar {
-  margin: 20px 0;
+  margin-bottom: 10px;
 }
 </style>
