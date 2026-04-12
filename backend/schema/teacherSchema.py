@@ -22,6 +22,7 @@ class TeacherResponse(TeacherBase):
     id: int
     create_time: datetime
     update_time: datetime
+    role_name: Optional[str] = None
 
     class Config:
         from_attributes = True

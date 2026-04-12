@@ -17,6 +17,9 @@
         <template v-if="column.template" #default="scope">
           <slot :name="column.template" :row="scope.row" />
         </template>
+        <template v-else-if="column.formatter" #default="scope">
+          {{ column.formatter(scope.row) }}
+        </template>
       </el-table-column>
       <el-table-column
         v-if="showAction"

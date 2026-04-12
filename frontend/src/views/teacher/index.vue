@@ -118,6 +118,11 @@ const rules = {
 
 // 身份格式化函数
 const formatRole = (row) => {
+  // 优先使用后端返回的 role_name 字段
+  if (row.role_name) {
+    return row.role_name
+  }
+  // 兼容旧数据
   switch (row.role) {
     case 1:
       return '授课老师'
