@@ -59,41 +59,35 @@ def get_student_exam_count(student_id: str, db: Session, min_score=None, max_sco
 
 def get_class_average_scores(db: Session):
     """获取所有班级的平均分"""
-    # 获取所有班级ID
-    classes = db.query(StudentsInfo.class_id).distinct().filter(
+    # 使用SQL的GROUP BY子句来实现更高效的查询
+    # 连接GradeReport和StudentsInfo表，按班级ID和考试序次分组，计算平均分
+    from sqlalchemy import func
+    
+    result = db.query(
+        StudentsInfo.class_id,
+        GradeReport.exam_sequence,
+        func.avg(GradeReport.score).label('average_score')
+    ).join(
+        StudentsInfo, GradeReport.student_id == StudentsInfo.student_id
+    ).filter(
+        GradeReport.is_deleted == 0,
         StudentsInfo.is_deleted == 0
+    ).group_by(
+        StudentsInfo.class_id,
+        GradeReport.exam_sequence
+    ).having(
+        func.avg(GradeReport.score) > 0
     ).all()
     
-    if not classes:
-        return []
-    
-    # 提取班级ID列表
-    class_ids = [cls.class_id for cls in classes]
-    
-    # 获取所有考试序次
-    exam_sequences = db.query(GradeReport.exam_sequence).distinct().filter(
-        GradeReport.is_deleted == 0
-    ).all()
-    
-    if not exam_sequences:
-        return []
-    
-    # 提取考试序次列表
-    exam_sequence_list = [es.exam_sequence for es in exam_sequences]
-    
-    # 计算每个班级在每次考试中的平均分
-    result = []
-    for class_id in class_ids:
-        for exam_sequence in exam_sequence_list:
-            average_score = get_class_average_score(class_id, exam_sequence, db)
-            if average_score > 0:
-                result.append({
-                    "class_id": class_id,
-                    "exam_sequence": exam_sequence,
-                    "average_score": average_score
-                })
-    
-    return result
+    # 转换为字典列表
+    return [
+        {
+            "class_id": item.class_id,
+            "exam_sequence": item.exam_sequence,
+            "average_score": float(item.average_score)
+        }
+        for item in result
+    ]
 
 def create_score(score: ScoreCreate, db: Session):
     db_score = GradeReport(

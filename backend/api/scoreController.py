@@ -133,11 +133,19 @@ async def get_scores_below_60(db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@score_router.get("/student/{student_id}", response_model=BaseResponse[List[ScoreResponse]], description="获取学生所有成绩")
+@score_router.get("/student/{student_id}", response_model=BaseResponse[List[ScoreResponse]], description="获取学生的所有成绩")
 async def get_student_scores(student_id: str, db: Session = Depends(get_db)):
     try:
         ls = scoreDao.get_scores_by_student(student_id, db)
         return BaseResponse.success(data=ls)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@score_router.get("/class-average-all", response_model=BaseResponse[List[dict]], description="统计每次考试每个班级的平均分")
+async def get_all_class_average_scores(db: Session = Depends(get_db)):
+    try:
+        result = scoreDao.get_class_average_scores(db)
+        return BaseResponse.success(data=result)
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
