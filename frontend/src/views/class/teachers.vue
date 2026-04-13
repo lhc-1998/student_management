@@ -40,9 +40,7 @@
       <template #header>
         <div class="card-header">
           <span>授课教师管理</span>
-          <el-button type="primary" @click="handleAddTeacher" :disabled="!selectedClass">
-            <el-icon><Plus /></el-icon> 新增授课教师
-          </el-button>
+
           <el-button type="danger" @click="handleBatchDelete" :disabled="selectedTeachers.length === 0">
             <el-icon><Delete /></el-icon> 批量删除
           </el-button>
@@ -157,7 +155,7 @@ import { useRouter } from 'vue-router'
 import { getClasses } from '@/api/class'
 import { getClassCoursesByClassId, batchCreateClassCourses, batchUpdateClassCourses, batchDeleteClassCourses, deleteClassCourse, createClassCourse, updateClassCourse } from '@/api/classCourse'
 import { getTeachers } from '@/api/teacher'
-import { Plus, Delete } from '@element-plus/icons-vue'
+import { Delete } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -357,18 +355,7 @@ const handleAddClass = () => {
   router.push('/classes')
 }
 
-// 新增授课教师
-const handleAddTeacher = () => {
-  dialogTitle.value = '新增授课教师'
-  currentTeacher.value = null
-  teacherForm.value = {
-    course_id: '',
-    teacher_id: '',
-    start_time: '',
-    end_time: ''
-  }
-  dialogVisible.value = true
-}
+
 
 // 编辑授课教师
 const handleEditTeacher = (row) => {
