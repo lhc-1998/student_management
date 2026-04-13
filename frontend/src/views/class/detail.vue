@@ -78,6 +78,90 @@
     <el-card shadow="hover" style="margin-top: 20px;">
       <template #header>
         <div class="card-header">
+          <span>班级授课情况</span>
+          <el-button type="primary" @click="openAddCourseDialog">添加授课</el-button>
+        </div>
+      </template>
+      <MyTable
+        :data="courseTeachers"
+        :columns="courseColumns"
+        :loading="loading"
+        :total="courseTeachers.length"
+        :pageSize="10"
+        :currentPage="1"
+        :showPagination="false"
+        :showAction="false"
+      >
+        <template #action="{ row }">
+          <el-button size="small" @click="openEditCourseDialog(row)">
+            编辑
+          </el-button>
+          <el-button size="small" type="danger" @click="deleteCourse(row.id)">
+            删除
+          </el-button>
+        </template>
+      </MyTable>
+    </el-card>
+
+    <!-- 添加授课对话框 -->
+    <el-dialog
+      v-model="addCourseDialogVisible"
+      title="添加班级授课"
+      width="500px"
+    >
+      <el-form :model="newCourseForm" label-width="100px">
+        <el-form-item label="课程ID">
+          <el-input v-model="newCourseForm.course_id" placeholder="请输入课程ID" />
+        </el-form-item>
+        <el-form-item label="教师ID">
+          <el-input v-model="newCourseForm.teacher_id" placeholder="请输入教师ID" />
+        </el-form-item>
+        <el-form-item label="开始时间">
+          <el-input v-model="newCourseForm.start_time" type="datetime-local" placeholder="请选择开始时间" />
+        </el-form-item>
+        <el-form-item label="结束时间">
+          <el-input v-model="newCourseForm.end_time" type="datetime-local" placeholder="请选择结束时间" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="addCourseDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="addCourse">确定</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 编辑授课对话框 -->
+    <el-dialog
+      v-model="editCourseDialogVisible"
+      title="编辑班级授课"
+      width="500px"
+    >
+      <el-form :model="editCourseForm" label-width="100px">
+        <el-form-item label="课程ID">
+          <el-input v-model="editCourseForm.course_id" placeholder="请输入课程ID" />
+        </el-form-item>
+        <el-form-item label="教师ID">
+          <el-input v-model="editCourseForm.teacher_id" placeholder="请输入教师ID" />
+        </el-form-item>
+        <el-form-item label="开始时间">
+          <el-input v-model="editCourseForm.start_time" type="datetime-local" placeholder="请选择开始时间" />
+        </el-form-item>
+        <el-form-item label="结束时间">
+          <el-input v-model="editCourseForm.end_time" type="datetime-local" placeholder="请选择结束时间" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="editCourseDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="updateCourse">确定</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <el-card shadow="hover" style="margin-top: 20px;">
+      <template #header>
+        <div class="card-header">
           <span>班级学生列表</span>
         </div>
       </template>
@@ -106,10 +190,11 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import MyTable from '@/components/MyTable.vue'
 import MyChart from '@/components/MyChart.vue'
+import { ElMessage } from 'element-plus'
 import { getClassById, getClassStats } from '@/api/class'
 import { getStudents } from '@/api/student'
 import { getEmploymentList } from '@/api/employment'
-import { getClassCoursesByClassId } from '@/api/classCourse'
+import { getClassCoursesByClassId, createClassCourse, updateClassCourse, deleteClassCourse } from '@/api/classCourse'
 import { getTeachers } from '@/api/teacher'
 
 const router = useRouter()
@@ -124,6 +209,21 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const courseTeachers = ref([])
 const teacherMap = ref(new Map())
+const addCourseDialogVisible = ref(false)
+const newCourseForm = ref({
+  course_id: '',
+  teacher_id: '',
+  start_time: '',
+  end_time: ''
+})
+const editCourseDialogVisible = ref(false)
+const editCourseForm = ref({
+  id: '',
+  course_id: '',
+  teacher_id: '',
+  start_time: '',
+  end_time: ''
+})
 
 // 图表数据
 const genderStatsData = computed(() => {
@@ -147,6 +247,22 @@ const studentColumns = [
   { prop: 'hometown', label: '籍贯' },
   { prop: 'school', label: '毕业院校' },
   { prop: 'major', label: '专业' }
+]
+
+// 课程表格列
+const courseColumns = [
+  { prop: 'course_id', label: '课程ID', width: '120' },
+  { prop: 'course_name', label: '课程名称', width: '180' },
+  { prop: 'teacher_id', label: '教师ID', width: '120' },
+  { prop: 'teacher_name', label: '授课老师', width: '100' },
+  { prop: 'start_time', label: '开始时间' },
+  { prop: 'end_time', label: '结束时间' },
+  { 
+    label: '操作', 
+    width: '150', 
+    fixed: 'right',
+    template: 'action'
+  }
 ]
 
 // 获取班级详情
@@ -286,6 +402,120 @@ const handleStudentDetail = (row) => {
 // 返回列表页
 const goBack = () => {
   router.push('/classes')
+}
+
+// 打开添加授课对话框
+const openAddCourseDialog = () => {
+  // 重置表单
+  newCourseForm.value = {
+    course_id: '',
+    teacher_id: '',
+    start_time: '',
+    end_time: ''
+  }
+  addCourseDialogVisible.value = true
+}
+
+// 添加课程
+const addCourse = async () => {
+  try {
+    const classId = route.params.id
+    const { course_id, teacher_id, start_time, end_time } = newCourseForm.value
+    
+    // 验证表单
+    if (!course_id || !teacher_id) {
+      ElMessage.warning('请填写课程ID和教师ID')
+      return
+    }
+    
+    // 调用API创建班级课程关联
+    await createClassCourse({
+      class_id: classId,
+      course_id,
+      teacher_id,
+      start_time,
+      end_time
+    })
+    
+    ElMessage.success('添加授课成功')
+    
+    // 关闭对话框
+    addCourseDialogVisible.value = false
+    
+    // 重新获取班级课程关联信息
+    await getClassCourseTeachers(classId)
+  } catch (error) {
+    console.error('添加授课失败:', error)
+    ElMessage.error('添加授课失败，请重试')
+  }
+}
+
+// 打开编辑授课对话框
+const openEditCourseDialog = (row) => {
+  // 填充表单数据
+  editCourseForm.value = {
+    id: row.id,
+    course_id: row.course_id,
+    teacher_id: row.teacher_id,
+    start_time: row.start_time || '',
+    end_time: row.end_time || ''
+  }
+  editCourseDialogVisible.value = true
+}
+
+// 更新课程
+const updateCourse = async () => {
+  try {
+    const classId = route.params.id
+    const { id, course_id, teacher_id, start_time, end_time } = editCourseForm.value
+    
+    // 验证表单
+    if (!course_id || !teacher_id) {
+      ElMessage.warning('请填写课程ID和教师ID')
+      return
+    }
+    
+    // 调用API更新班级课程关联
+    await updateClassCourse(id, {
+      class_id: classId,
+      course_id,
+      teacher_id,
+      start_time,
+      end_time
+    })
+    
+    ElMessage.success('编辑授课成功')
+    
+    // 关闭对话框
+    editCourseDialogVisible.value = false
+    
+    // 重新获取班级课程关联信息
+    await getClassCourseTeachers(classId)
+  } catch (error) {
+    console.error('编辑授课失败:', error)
+    ElMessage.error('编辑授课失败，请重试')
+  }
+}
+
+// 删除课程
+const deleteCourse = async (id) => {
+  try {
+    // 确认删除
+    if (!confirm('确定要删除这条授课记录吗？')) {
+      return
+    }
+    
+    // 调用API删除班级课程关联
+    await deleteClassCourse(id)
+    
+    ElMessage.success('删除授课成功')
+    
+    // 重新获取班级课程关联信息
+    await getClassCourseTeachers(route.params.id)
+  } catch (error) {
+    console.error('删除授课失败:', error)
+    ElMessage.error('删除授课失败，请重试')
+  }
 }
 
 onMounted(() => {

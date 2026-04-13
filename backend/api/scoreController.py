@@ -56,8 +56,7 @@ async def get_scores_above_threshold(threshold: float = 80, db: Session = Depend
         # 验证阈值参数
         if threshold < 0 or threshold > 100:
             return BaseResponse.error(code=400, message="阈值必须在0到100之间")
-        
-        # 调用DAO方法获取数据
+
         result = scoreDao.get_scores_above_threshold(threshold, db)
         
         return BaseResponse.success(data=result)
