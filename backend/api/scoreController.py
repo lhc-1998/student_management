@@ -5,6 +5,8 @@ from schema.scoreSchema import ScoreCreate, ScoreUpdate, ScoreResponse
 from schema.base_response import BaseResponse
 from sqlalchemy.orm import Session
 from typing import List
+from model.scoreInfo import GradeReport
+from model.studentsInfo import StudentsInfo
 
 score_router = APIRouter(prefix="/scores", tags=["成绩管理"])
 
@@ -20,7 +22,6 @@ async def get_scores(skip: int = 0, limit: int = 10, db: Session = Depends(get_d
 async def get_score_stats(db: Session = Depends(get_db)):
     try:
         # 从数据库获取所有成绩
-        from model.scoreInfo import GradeReport
         scores = db.query(GradeReport).filter(GradeReport.is_deleted == 0).all()
         
         # 初始化成绩区间计数
@@ -55,9 +56,6 @@ async def get_scores_above_threshold(threshold: float = 80, db: Session = Depend
         # 验证阈值参数
         if threshold < 0 or threshold > 100:
             return BaseResponse.error(code=400, message="阈值必须在0到100之间")
-        
-        from model.scoreInfo import GradeReport
-        from model.studentsInfo import StudentsInfo
         
         # 获取指定分数以上的成绩，并关联学生信息
         scores = db.query(

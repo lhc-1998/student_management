@@ -19,10 +19,9 @@ class EmploymentUpdate(BaseModel):
     salary: Optional[int] = None
 
 class EmploymentResponse(EmploymentBase):
-    # id: int
-    # create_time: datetime
-    # update_time: datetime
-    pass
+    id: int
+    create_time: datetime
+    update_time: datetime
 
     class Config:
         from_attributes = True

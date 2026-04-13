@@ -122,6 +122,9 @@ const form = reactive({
   salary: ''
 })
 
+// 当前编辑的就业信息ID
+const currentEditId = ref(null)
+
 // 表单验证规则
 const rules = {
   student_id: [
@@ -230,12 +233,16 @@ const handleAdd = () => {
   Object.keys(form).forEach(key => {
     form[key] = ''
   })
+  // 重置当前编辑的就业信息ID
+  currentEditId.value = null
   dialogVisible.value = true
 }
 
 // 编辑就业信息
 const handleEdit = (row) => {
   dialogTitle.value = '编辑就业信息'
+  // 保存当前编辑的就业信息ID
+  currentEditId.value = row.id
   // 填充表单
   Object.keys(form).forEach(key => {
     form[key] = row[key] || ''
@@ -270,13 +277,12 @@ const handleFormSubmit = async () => {
       await createEmployment(form)
       ElMessage.success('新增成功')
     } else {
-      // 查找当前编辑的就业信息ID
-      const currentEmployment = employmentList.value.find(item => 
-        item.student_id === form.student_id
-      )
-      if (currentEmployment) {
-        await updateEmployment(currentEmployment.id, form)
+      if (currentEditId.value) {
+        await updateEmployment(currentEditId.value, form)
         ElMessage.success('更新成功')
+      } else {
+        ElMessage.error('编辑失败：未找到就业信息ID')
+        return
       }
     }
     dialogVisible.value = false
