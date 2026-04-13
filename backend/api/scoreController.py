@@ -6,7 +6,6 @@ from schema.base_response import BaseResponse
 from sqlalchemy.orm import Session
 from typing import List
 from model.scoreInfo import GradeReport
-from model.studentsInfo import StudentsInfo
 
 score_router = APIRouter(prefix="/scores", tags=["成绩管理"])
 
