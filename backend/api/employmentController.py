@@ -112,11 +112,13 @@ async def get_salary_stats(db: Session = Depends(get_db)):
 @employment_router.get("/stats/duration", response_model=BaseResponse, description="统计每个学生的就业时长")
 async def get_employment_duration(db: Session = Depends(get_db)):
     try:
-        # 联合查询获取学生姓名、班级、就业开放时间、offer下发时间
+        # 导入datetime模块
+        from datetime import datetime
+        
+        # 联合查询获取学生姓名、班级、offer下发时间
         employment_data = db.query(
             StudentsInfo.name,
             ClassesInfo.class_name,
-            EmploymentInfo.employment_open_date,
             EmploymentInfo.offer_date
         ).join(
             StudentsInfo, EmploymentInfo.student_id == StudentsInfo.student_id
@@ -126,20 +128,19 @@ async def get_employment_duration(db: Session = Depends(get_db)):
             EmploymentInfo.is_deleted == 0,
             StudentsInfo.is_deleted == 0,
             ClassesInfo.is_deleted == 0,
-            EmploymentInfo.employment_open_date.isnot(None),
             EmploymentInfo.offer_date.isnot(None)
         ).all()
         
         # 转换为所需格式，并计算就业时长
         result = []
-        for name, class_name, employment_open_date, offer_date in employment_data:
+        current_date = datetime.now()
+        for name, class_name, offer_date in employment_data:
             # 计算就业时长（天数）
-            duration = (offer_date - employment_open_date).days if offer_date and employment_open_date else None
+            duration = (current_date - offer_date).days if offer_date else None
             
             result.append({
                 "name": name,
                 "class_name": class_name,
-                "employment_open_date": employment_open_date.strftime('%Y-%m-%d') if employment_open_date else None,
                 "offer_date": offer_date.strftime('%Y-%m-%d') if offer_date else None,
                 "duration_days": duration
             })
@@ -158,14 +159,16 @@ async def get_employment_duration(db: Session = Depends(get_db)):
 @employment_router.get("/stats/class-duration", response_model=BaseResponse, description="统计每个班级的就业时长")
 async def get_class_employment_duration(db: Session = Depends(get_db)):
     try:
+        # 导入datetime模块
+        from datetime import datetime
+        
         # 首先获取所有班级
         all_classes = db.query(ClassesInfo.class_name).filter(ClassesInfo.is_deleted == 0).all()
         class_names = [cls.class_name for cls in all_classes]
         
-        # 联合查询获取班级名称、就业开放时间、offer下发时间
+        # 联合查询获取班级名称、offer下发时间
         employment_data = db.query(
             ClassesInfo.class_name,
-            EmploymentInfo.employment_open_date,
             EmploymentInfo.offer_date
         ).join(
             StudentsInfo, EmploymentInfo.student_id == StudentsInfo.student_id
@@ -175,15 +178,15 @@ async def get_class_employment_duration(db: Session = Depends(get_db)):
             EmploymentInfo.is_deleted == 0,
             StudentsInfo.is_deleted == 0,
             ClassesInfo.is_deleted == 0,
-            EmploymentInfo.employment_open_date.isnot(None),
             EmploymentInfo.offer_date.isnot(None)
         ).all()
         
         # 按班级分组，计算每个班级的平均就业时长
         class_duration = {}
-        for class_name, employment_open_date, offer_date in employment_data:
+        current_date = datetime.now()
+        for class_name, offer_date in employment_data:
             # 计算就业时长（天数）
-            duration = (offer_date - employment_open_date).days if offer_date and employment_open_date else None
+            duration = (current_date - offer_date).days if offer_date else None
             if duration:
                 if class_name not in class_duration:
                     class_duration[class_name] = []

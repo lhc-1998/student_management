@@ -73,28 +73,75 @@
       </el-row>
     </el-card>
 
-    <!-- 统计结果对话框 -->
-    <el-dialog
-      v-model="statsDialogVisible"
-      :title="statsDialogTitle"
-      width="800px"
-    >
-      <MyTable
-        :data="statsData"
-        :columns="statsColumns"
-        :loading="statsLoading"
-        :showPagination="false"
-      />
-    </el-dialog>
+    <!-- 统计结果展示 -->
+    <div class="stats-container" style="margin-top: 20px;">
+      <!-- 薪资排名图表 -->
+      <el-card shadow="hover" v-if="salaryStatsData.length > 0">
+        <template #header>
+          <div class="card-header">
+            <span>薪资排名前5</span>
+          </div>
+        </template>
+        <div ref="salaryChart" class="chart-container"></div>
+        <MyTable
+          :data="salaryStatsData"
+          :columns="salaryStatsColumns"
+          :loading="salaryStatsLoading"
+          :showPagination="false"
+          style="margin-top: 20px;"
+        />
+      </el-card>
+      <el-empty v-else-if="!salaryStatsLoading" description="暂无薪资排名数据" />
+      <el-skeleton :rows="10" animated v-else />
+
+      <!-- 就业时长统计图表 -->
+      <el-card shadow="hover" style="margin-top: 20px;" v-if="durationStatsData.length > 0">
+        <template #header>
+          <div class="card-header">
+            <span>就业时长统计</span>
+          </div>
+        </template>
+        <div ref="durationChart" class="chart-container"></div>
+        <MyTable
+          :data="durationStatsData"
+          :columns="durationStatsColumns"
+          :loading="durationStatsLoading"
+          :showPagination="false"
+          style="margin-top: 20px;"
+        />
+      </el-card>
+      <el-empty v-else-if="!durationStatsLoading" description="暂无就业时长统计数据" style="margin-top: 20px;" />
+      <el-skeleton :rows="10" animated v-else style="margin-top: 20px;" />
+
+      <!-- 班级平均就业时长图表 -->
+      <el-card shadow="hover" style="margin-top: 20px;" v-if="classDurationStatsData.length > 0">
+        <template #header>
+          <div class="card-header">
+            <span>班级平均就业时长</span>
+          </div>
+        </template>
+        <div ref="classDurationChart" class="chart-container"></div>
+        <MyTable
+          :data="classDurationStatsData"
+          :columns="classDurationStatsColumns"
+          :loading="classDurationStatsLoading"
+          :showPagination="false"
+          style="margin-top: 20px;"
+        />
+      </el-card>
+      <el-empty v-else-if="!classDurationStatsLoading" description="暂无班级平均就业时长数据" style="margin-top: 20px;" />
+      <el-skeleton :rows="10" animated v-else style="margin-top: 20px;" />
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from 'vue'
+import { ref, onMounted, reactive, onUnmounted } from 'vue'
 import MyTable from '@/components/MyTable.vue'
 import MyForm from '@/components/MyForm.vue'
 import { getEmploymentList, createEmployment, updateEmployment, deleteEmployment, getSalaryStats, getEmploymentDurationStats, getClassEmploymentDurationStats } from '@/api/employment'
 import { Plus } from '@element-plus/icons-vue'
+import * as echarts from 'echarts'
 
 // 搜索表单
 const searchForm = reactive({
@@ -147,24 +194,94 @@ const formItems = [
   { prop: 'salary', label: '薪资', type: 'number', min: 0, step: 1000 }
 ]
 
+// 日期格式化函数
+const formatDate = (dateStr) => {
+  if (!dateStr) return ''
+  // 处理带T的日期格式，例如：2026-06-01T09:00:00
+  return dateStr.replace('T', ' ')
+}
+
 // 表格列
 const columns = [
   { prop: 'id', label: 'ID', width: '80' },
   { prop: 'student_id', label: '学生ID', width: '120' },
-  { prop: 'employment_open_date', label: '简历开放时间', width: '180' },
-  { prop: 'offer_date', label: 'Offer下发时间', width: '180' },
+  { 
+    prop: 'employment_open_date', 
+    label: '简历开放时间', 
+    width: '180',
+    formatter: (row) => formatDate(row.employment_open_date)
+  },
+  { 
+    prop: 'offer_date', 
+    label: 'Offer下发时间', 
+    width: '180',
+    formatter: (row) => formatDate(row.offer_date)
+  },
+  { 
+    prop: 'create_time', 
+    label: '创建时间', 
+    width: '180',
+    formatter: (row) => formatDate(row.create_time)
+  },
+  { 
+    prop: 'update_time', 
+    label: '更新时间', 
+    width: '180',
+    formatter: (row) => formatDate(row.update_time)
+  },
   { prop: 'company_name', label: '公司名称' },
-  { prop: 'salary', label: '薪资', width: '100' },
-  { prop: 'create_time', label: '创建时间', width: '180' },
-  { prop: 'update_time', label: '更新时间', width: '180' }
+  { prop: 'salary', label: '薪资', width: '100' }
 ]
 
-// 统计对话框
+// 统计数据
 const statsDialogVisible = ref(false)
 const statsDialogTitle = ref('统计结果')
 const statsData = ref([])
 const statsLoading = ref(false)
 const statsColumns = ref([])
+const statsType = ref('')
+
+// 自动加载的统计数据
+const salaryStatsData = ref([])
+const salaryStatsLoading = ref(false)
+const salaryStatsColumns = ref([
+  { prop: 'name', label: '姓名', width: '100' },
+  { prop: 'class_name', label: '班级', width: '120' },
+  { 
+    prop: 'offer_date', 
+    label: '就业时间', 
+    width: '180',
+    formatter: (row) => formatDate(row.offer_date)
+  },
+  { prop: 'company_name', label: '就业公司' },
+  { prop: 'salary', label: '薪资' }
+])
+
+const durationStatsData = ref([])
+const durationStatsLoading = ref(false)
+const durationStatsColumns = ref([
+  { prop: 'name', label: '姓名', width: '100' },
+  { prop: 'class_name', label: '班级', width: '120' },
+  { prop: 'duration_days', label: '就业时长（天）' }
+])
+
+const classDurationStatsData = ref([])
+const classDurationStatsLoading = ref(false)
+const classDurationStatsColumns = ref([
+  { prop: 'class_name', label: '班级名称', width: '120' },
+  { prop: 'average_duration_days', label: '平均就业时长（天）' },
+  { prop: 'total_students', label: '就业学生数' }
+])
+
+// 图表引用
+const salaryChart = ref(null)
+const durationChart = ref(null)
+const classDurationChart = ref(null)
+
+// 图表实例
+let salaryChartInstance = null
+let durationChartInstance = null
+let classDurationChartInstance = null
 
 // 获取就业信息列表
 const getEmploymentListData = async () => {
@@ -301,13 +418,24 @@ const handleSalaryStats = async () => {
     statsData.value = res.data || []
     statsColumns.value = [
       { prop: 'name', label: '姓名', width: '100' },
-      { prop: 'class_id', label: '班级', width: '120' },
-      { prop: 'offer_date', label: '就业时间', width: '180' },
+      { prop: 'class_name', label: '班级', width: '120' },
+      { 
+        prop: 'offer_date', 
+        label: '就业时间', 
+        width: '180',
+        formatter: (row) => formatDate(row.offer_date)
+      },
       { prop: 'company_name', label: '就业公司' },
       { prop: 'salary', label: '薪资' }
     ]
     statsDialogTitle.value = '薪资排名前5'
+    statsType.value = 'salary'
     statsDialogVisible.value = true
+    
+    // 延迟一下，等对话框渲染完成
+    setTimeout(() => {
+      initSalaryChart()
+    }, 100)
   } catch (error) {
     console.error('获取薪资排名失败:', error)
   } finally {
@@ -323,11 +451,17 @@ const handleDurationStats = async () => {
     statsData.value = res.data || []
     statsColumns.value = [
       { prop: 'name', label: '姓名', width: '100' },
-      { prop: 'class_id', label: '班级', width: '120' },
-      { prop: 'duration', label: '就业时长（天）' }
+      { prop: 'class_name', label: '班级', width: '120' },
+      { prop: 'duration_days', label: '就业时长（天）' }
     ]
     statsDialogTitle.value = '就业时长统计'
+    statsType.value = 'duration'
     statsDialogVisible.value = true
+    
+    // 延迟一下，等对话框渲染完成
+    setTimeout(() => {
+      initDurationChart()
+    }, 100)
   } catch (error) {
     console.error('获取就业时长统计失败:', error)
   } finally {
@@ -342,11 +476,18 @@ const handleClassDurationStats = async () => {
     const res = await getClassEmploymentDurationStats()
     statsData.value = res.data || []
     statsColumns.value = [
-      { prop: 'class_id', label: '班级ID', width: '120' },
-      { prop: 'average_duration', label: '平均就业时长（天）' }
+      { prop: 'class_name', label: '班级名称', width: '120' },
+      { prop: 'average_duration_days', label: '平均就业时长（天）' },
+      { prop: 'total_students', label: '就业学生数' }
     ]
     statsDialogTitle.value = '班级平均就业时长'
+    statsType.value = 'classDuration'
     statsDialogVisible.value = true
+    
+    // 延迟一下，等对话框渲染完成
+    setTimeout(() => {
+      initClassDurationChart()
+    }, 100)
   } catch (error) {
     console.error('获取班级平均就业时长失败:', error)
   } finally {
@@ -354,11 +495,255 @@ const handleClassDurationStats = async () => {
   }
 }
 
+// 初始化薪资排名图表
+const initSalaryChart = () => {
+  if (salaryChart.value) {
+    // 销毁旧实例
+    if (salaryChartInstance) {
+      salaryChartInstance.dispose()
+    }
+    
+    salaryChartInstance = echarts.init(salaryChart.value)
+    
+    // 准备数据
+    const names = salaryStatsData.value.map(item => item.name)
+    const salaries = salaryStatsData.value.map(item => item.salary)
+    
+    salaryChartInstance.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        data: names,
+        axisLabel: {
+          interval: 0,
+          rotate: 30
+        }
+      },
+      yAxis: {
+        type: 'value',
+        name: '薪资'
+      },
+      series: [{
+        data: salaries,
+        type: 'bar',
+        itemStyle: {
+          color: '#1890ff'
+        },
+        label: {
+          show: true,
+          position: 'top'
+        }
+      }]
+    })
+  }
+}
+
+// 初始化就业时长图表
+const initDurationChart = () => {
+  if (durationChart.value) {
+    // 销毁旧实例
+    if (durationChartInstance) {
+      durationChartInstance.dispose()
+    }
+    
+    durationChartInstance = echarts.init(durationChart.value)
+    
+    // 准备数据
+    const names = durationStatsData.value.map(item => item.name)
+    const durations = durationStatsData.value.map(item => item.duration_days)
+    
+    durationChartInstance.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        data: names,
+        axisLabel: {
+          interval: 0,
+          rotate: 30
+        }
+      },
+      yAxis: {
+        type: 'value',
+        name: '就业时长（天）'
+      },
+      series: [{
+        data: durations,
+        type: 'bar',
+        itemStyle: {
+          color: '#52c41a'
+        },
+        label: {
+          show: true,
+          position: 'top'
+        }
+      }]
+    })
+  }
+}
+
+// 初始化班级平均就业时长图表
+const initClassDurationChart = () => {
+  if (classDurationChart.value) {
+    // 销毁旧实例
+    if (classDurationChartInstance) {
+      classDurationChartInstance.dispose()
+    }
+    
+    classDurationChartInstance = echarts.init(classDurationChart.value)
+    
+    // 准备数据
+    const classNames = classDurationStatsData.value.map(item => item.class_name)
+    const averageDurations = classDurationStatsData.value.map(item => item.average_duration_days)
+    
+    classDurationChartInstance.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        data: classNames,
+        axisLabel: {
+          interval: 0,
+          rotate: 30
+        }
+      },
+      yAxis: {
+        type: 'value',
+        name: '平均就业时长（天）'
+      },
+      series: [{
+        data: averageDurations,
+        type: 'bar',
+        itemStyle: {
+          color: '#faad14'
+        },
+        label: {
+          show: true,
+          position: 'top'
+        }
+      }]
+    })
+  }
+}
+
+// 自动加载薪资排名数据
+const loadSalaryStats = async () => {
+  salaryStatsLoading.value = true
+  try {
+    const res = await getSalaryStats()
+    salaryStatsData.value = res.data || []
+    
+    // 延迟一下，等DOM渲染完成
+    setTimeout(() => {
+      initSalaryChart()
+    }, 100)
+  } catch (error) {
+    console.error('获取薪资排名失败:', error)
+    ElMessage.error('获取薪资排名数据失败')
+  } finally {
+    salaryStatsLoading.value = false
+  }
+}
+
+// 自动加载就业时长统计数据
+const loadDurationStats = async () => {
+  durationStatsLoading.value = true
+  try {
+    const res = await getEmploymentDurationStats()
+    durationStatsData.value = res.data || []
+    
+    // 延迟一下，等DOM渲染完成
+    setTimeout(() => {
+      initDurationChart()
+    }, 100)
+  } catch (error) {
+    console.error('获取就业时长统计失败:', error)
+    ElMessage.error('获取就业时长统计数据失败')
+  } finally {
+    durationStatsLoading.value = false
+  }
+}
+
+// 自动加载班级平均就业时长数据
+const loadClassDurationStats = async () => {
+  classDurationStatsLoading.value = true
+  try {
+    const res = await getClassEmploymentDurationStats()
+    classDurationStatsData.value = res.data || []
+    
+    // 延迟一下，等DOM渲染完成
+    setTimeout(() => {
+      initClassDurationChart()
+    }, 100)
+  } catch (error) {
+    console.error('获取班级平均就业时长失败:', error)
+    ElMessage.error('获取班级平均就业时长数据失败')
+  } finally {
+    classDurationStatsLoading.value = false
+  }
+}
+
+// 窗口大小变化时调整图表
+const handleResize = () => {
+  salaryChartInstance?.resize()
+  durationChartInstance?.resize()
+  classDurationChartInstance?.resize()
+}
+
 // 导入Element Plus组件
 import { ElMessageBox, ElMessage } from 'element-plus'
 
 onMounted(() => {
   getEmploymentListData()
+  
+  // 自动加载统计数据
+  loadSalaryStats()
+  loadDurationStats()
+  loadClassDurationStats()
+  
+  // 监听窗口大小变化
+  window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  // 销毁图表实例
+  salaryChartInstance?.dispose()
+  durationChartInstance?.dispose()
+  classDurationChartInstance?.dispose()
+  
+  // 移除事件监听器
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
@@ -379,5 +764,10 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.chart-container {
+  width: 100%;
+  height: 400px;
 }
 </style>

@@ -103,11 +103,8 @@ const formItems = [
 
 // 表格列
 const columns = [
-  { prop: 'id', label: 'ID', width: '80' },
   { prop: 'course_id', label: '课程ID', width: '120' },
-  { prop: 'course_name', label: '课程名称' },
-  { prop: 'create_time', label: '创建时间', width: '180' },
-  { prop: 'update_time', label: '更新时间', width: '180' }
+  { prop: 'course_name', label: '课程名称' }
 ]
 
 // 获取课程列表
