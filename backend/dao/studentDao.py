@@ -105,4 +105,5 @@ def query_students(db, filters: dict = None):
         if filters.get('max_age') is not None:
             query = query.filter(StudentsInfo.age <= filters['max_age'])
 
-    return query.all()
+    students = query.all()
+    return [_add_related_info(db, student) for student in students]

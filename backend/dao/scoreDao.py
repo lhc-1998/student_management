@@ -60,9 +60,8 @@ def get_student_exam_count(student_id: str, db: Session, min_score=None, max_sco
 def get_class_average_scores(db: Session):
     """获取所有班级的平均分"""
     # 使用SQL的GROUP BY子句来实现更高效的查询
-    # 连接GradeReport和StudentsInfo表，按班级ID和考试序次分组，计算平均分
-    from sqlalchemy import func
-    
+    # 连接GradeReport分数表和StudentsInfo学生表表，按班级ID和考试序次分组，计算平均分
+
     result = db.query(
         StudentsInfo.class_id,
         GradeReport.exam_sequence,
@@ -75,19 +74,16 @@ def get_class_average_scores(db: Session):
     ).group_by(
         StudentsInfo.class_id,
         GradeReport.exam_sequence
-    ).having(
-        func.avg(GradeReport.score) > 0
     ).all()
-    
-    # 转换为字典列表
-    return [
-        {
+
+    output = []
+    for item in result:
+        output.append({
             "class_id": item.class_id,
             "exam_sequence": item.exam_sequence,
             "average_score": float(item.average_score)
-        }
-        for item in result
-    ]
+        })
+    return output
 
 def create_score(score: ScoreCreate, db: Session):
     db_score = GradeReport(

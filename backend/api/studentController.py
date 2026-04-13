@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from db.database import get_db
 from dao import studentDao
 from model.studentsInfo import StudentsInfo
@@ -16,6 +16,26 @@ stu_router = APIRouter(prefix="/students", tags=["学生模块"])
 async def read_students(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
     try:
         students = studentDao.get_students(db, skip=skip, limit=limit)
+        return BaseResponse.success(data=students)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+"""
+根据年龄区间查询学生信息
+"""
+@stu_router.get("/age-range", response_model=BaseResponse[List[StudentResponse]], description="根据年龄区间查询学生信息")
+async def get_students_by_age_range(min_age: Optional[int] = None, max_age: Optional[int] = None, db: Session = Depends(get_db)):
+    try:
+        # 构建过滤条件
+        filters = {}
+        if min_age is not None:
+            filters['min_age'] = min_age
+        if max_age is not None:
+            filters['max_age'] = max_age
+        
+        # 调用查询函数
+        students = studentDao.query_students(db, filters)
+        
         return BaseResponse.success(data=students)
     except Exception as e:
         return BaseResponse.error(message=str(e))
