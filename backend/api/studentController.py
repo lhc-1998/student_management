@@ -23,7 +23,7 @@ async def read_students(skip: int = 0, limit: int = 10, db: Session = Depends(ge
 """
 根据年龄区间查询学生信息
 """
-@stu_router.get("/age-range", response_model=BaseResponse[List[StudentResponse]], description="根据年龄区间查询学生信息")
+@stu_router.get("/age-range/", response_model=BaseResponse[List[StudentResponse]], description="根据年龄区间查询学生信息")
 async def get_students_by_age_range(min_age: Optional[int] = None, max_age: Optional[int] = None, db: Session = Depends(get_db)):
     try:
         # 构建过滤条件
@@ -43,7 +43,7 @@ async def get_students_by_age_range(min_age: Optional[int] = None, max_age: Opti
 """
 查询指定 学生ID 的学生信息
 """
-@stu_router.get("/{student_id}", response_model=BaseResponse[StudentResponse], description="查询指定 学生ID 的学生信息")
+@stu_router.get("/{student_id}/", response_model=BaseResponse[StudentResponse], description="查询指定 学生ID 的学生信息")
 async def read_student(student_id: str, db: Session = Depends(get_db)):
     try:
         db_student = studentDao.get_stu_by_stuid(db, student_id)
@@ -73,7 +73,7 @@ async def create_student(student: StudentCreate, db: Session = Depends(get_db)):
 """
 更新学生信息
 """
-@stu_router.put("/{student_id}", response_model=BaseResponse[StudentResponse], description="更新学生信息")
+@stu_router.put("/{student_id}/", response_model=BaseResponse[StudentResponse], description="更新学生信息")
 async def update_student(student_id: str, student: StudentUpdate, db: Session = Depends(get_db)):
     try:
         db_student = studentDao.get_stu_by_stuid(db, student_id)
@@ -89,7 +89,7 @@ async def update_student(student_id: str, student: StudentUpdate, db: Session = 
 """
 删除学生信息
 """
-@stu_router.delete("/{student_id}", response_model=BaseResponse[StudentResponse], description="删除学生信息")
+@stu_router.delete("/{student_id}/", response_model=BaseResponse[StudentResponse], description="删除学生信息")
 async def delete_student(student_id: str, db: Session = Depends(get_db)):
     """删除学生信息（逻辑删除）"""
     try:
@@ -104,7 +104,7 @@ async def delete_student(student_id: str, db: Session = Depends(get_db)):
 """
 多条件查询
 """
-@stu_router.post("/query", response_model=BaseResponse[List[StudentResponse]], description="多条件查询")
+@stu_router.post("/query/", response_model=BaseResponse[List[StudentResponse]], description="多条件查询")
 async def query_students(query: StudentQuery, db: Session = Depends(get_db)):
     try:
         # 将 Pydantic 模型转为字典，过滤掉 None 值
@@ -121,7 +121,7 @@ async def query_students(query: StudentQuery, db: Session = Depends(get_db)):
 """
 获取学生性别分布统计
 """
-@stu_router.get("/stats/gender", response_model=BaseResponse, description="获取学生性别分布统计")
+@stu_router.get("/stats/gender/", response_model=BaseResponse, description="获取学生性别分布统计")
 async def get_student_gender_stats(db: Session = Depends(get_db)):
     try:
         male_count = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0, StudentsInfo.gender == "男").count()
@@ -133,7 +133,7 @@ async def get_student_gender_stats(db: Session = Depends(get_db)):
 """
 统计每个班级的人数以及男女生的人数
 """
-@stu_router.get("/stats/class", response_model=BaseResponse, description="统计每个班级的人数以及男女生的人数")
+@stu_router.get("/stats/class/", response_model=BaseResponse, description="统计每个班级的人数以及男女生的人数")
 async def get_class_stats(db: Session = Depends(get_db)):
     try:
         # 调用DAO方法获取数据

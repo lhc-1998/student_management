@@ -3,7 +3,7 @@ import service from './axios'
 // 获取学生列表
 export const getStudents = (params) => {
   return service({
-    url: '/students',
+    url: '/students/',
     method: 'get',
     params
   })
@@ -12,7 +12,7 @@ export const getStudents = (params) => {
 // 获取学生详情
 export const getStudentById = (studentId) => {
   return service({
-    url: `/students/${studentId}`,
+    url: `/students/${studentId}/`,
     method: 'get'
   })
 }
@@ -20,7 +20,7 @@ export const getStudentById = (studentId) => {
 // 创建学生
 export const createStudent = (data) => {
   return service({
-    url: '/students',
+    url: '/students/',
     method: 'post',
     data
   })
@@ -29,7 +29,7 @@ export const createStudent = (data) => {
 // 更新学生信息
 export const updateStudent = (studentId, data) => {
   return service({
-    url: `/students/${studentId}`,
+    url: `/students/${studentId}/`,
     method: 'put',
     data
   })
@@ -38,7 +38,7 @@ export const updateStudent = (studentId, data) => {
 // 删除学生
 export const deleteStudent = (studentId) => {
   return service({
-    url: `/students/${studentId}`,
+    url: `/students/${studentId}/`,
     method: 'delete'
   })
 }
@@ -46,32 +46,24 @@ export const deleteStudent = (studentId) => {
 // 多条件查询学生
 export const queryStudents = (data) => {
   return service({
-    url: '/students/query',
+    url: '/students/query/',
     method: 'post',
     data
-  })
-}
-
-// 获取超过30岁的学员
-export const getStudentsOver30 = () => {
-  return service({
-    url: '/students/over-30',
-    method: 'get'
-  })
-}
-
-// 获取学生年龄分布
-export const getStudentAgeStats = () => {
-  return service({
-    url: '/students/stats/age',
-    method: 'get'
   })
 }
 
 // 获取学生性别分布
 export const getStudentGenderStats = () => {
   return service({
-    url: '/students/stats/gender',
+    url: '/students/stats/gender/',
+    method: 'get'
+  })
+}
+
+// 获取班级统计
+export const getClassStats = () => {
+  return service({
+    url: '/students/stats/class/',
     method: 'get'
   })
 }

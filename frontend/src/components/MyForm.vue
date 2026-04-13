@@ -25,7 +25,7 @@
           :disabled="item.disabled"
         >
           <el-option
-            v-for="option in item.options"
+            v-for="option in (item.options && item.options.value ? item.options.value : item.options)"
             :key="option.value"
             :label="option.label"
             :value="option.value"
@@ -66,7 +66,7 @@
           :disabled="item.disabled"
         >
           <el-radio
-            v-for="option in item.options"
+            v-for="option in (item.options && item.options.value ? item.options.value : item.options)"
             :key="option.value"
             :label="option.value"
           >{{ option.label }}</el-radio>

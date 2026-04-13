@@ -67,7 +67,9 @@ import { useRouter } from 'vue-router'
 import MyTable from '@/components/MyTable.vue'
 import MyForm from '@/components/MyForm.vue'
 import { getStudents, createStudent, updateStudent, deleteStudent, queryStudents } from '@/api/student'
+import { getTeachers } from '@/api/teacher'
 import { Plus } from '@element-plus/icons-vue'
+import { ElMessageBox, ElMessage } from 'element-plus'
 
 const router = useRouter()
 
@@ -95,7 +97,7 @@ const form = reactive({
   name: '',
   class_id: '',
   advisor_id: '',
-  age: '',
+  age: null,
   gender: '',
   hometown: '',
   school: '',
@@ -104,6 +106,9 @@ const form = reactive({
   graduation_date: '',
   education: ''
 })
+
+// 顾问教师列表
+const consultantTeachers = ref([])
 
 // 表单验证规则
 const rules = {
@@ -123,7 +128,7 @@ const formItems = [
   { prop: 'student_id', label: '学号', type: 'input', placeholder: '请输入学号' },
   { prop: 'name', label: '姓名', type: 'input', placeholder: '请输入姓名' },
   { prop: 'class_id', label: '班级ID', type: 'input', placeholder: '请输入班级ID' },
-  { prop: 'advisor_id', label: '顾问教师ID', type: 'input', placeholder: '请输入顾问教师ID' },
+  { prop: 'advisor_id', label: '顾问教师', type: 'select', placeholder: '请选择顾问教师', options: consultantTeachers },
   { prop: 'age', label: '年龄', type: 'number', min: 0, max: 100 },
   { prop: 'gender', label: '性别', type: 'radio', options: [{ label: '男', value: '男' }, { label: '女', value: '女' }] },
   { prop: 'hometown', label: '籍贯', type: 'input', placeholder: '请输入籍贯' },
@@ -160,6 +165,22 @@ const getStudentList = async () => {
     console.error('获取学生列表失败:', error)
   } finally {
     loading.value = false
+  }
+}
+
+// 获取顾问教师列表
+const loadConsultantTeachers = async () => {
+  try {
+    const res = await getTeachers()
+    // 只筛选角色为顾问的教师（role === 3）
+    consultantTeachers.value = res.data
+      .filter(teacher => teacher.role === 3)
+      .map(teacher => ({
+        label: `${teacher.name} (${teacher.teacher_id})`,
+        value: teacher.teacher_id
+      }))
+  } catch (error) {
+    console.error('获取顾问教师列表失败:', error)
   }
 }
 
@@ -211,6 +232,7 @@ const handleAdd = () => {
   Object.keys(form).forEach(key => {
     form[key] = ''
   })
+  form.age = null
   dialogVisible.value = true
 }
 
@@ -221,6 +243,7 @@ const handleEdit = (row) => {
   Object.keys(form).forEach(key => {
     form[key] = row[key] || ''
   })
+  form.age = row.age || null
   dialogVisible.value = true
 }
 
@@ -252,6 +275,13 @@ const handleDetail = (row) => {
 // 提交表单
 const handleFormSubmit = async () => {
   try {
+    // 确保 age 是数字类型
+    if (form.age !== '' && form.age !== null) {
+      form.age = parseInt(form.age)
+    } else {
+      form.age = null
+    }
+    
     if (dialogTitle.value === '新增学生') {
       await createStudent(form)
       ElMessage.success('新增成功')
@@ -267,11 +297,9 @@ const handleFormSubmit = async () => {
   }
 }
 
-// 导入Element Plus组件
-import { ElMessageBox, ElMessage } from 'element-plus'
-
 onMounted(() => {
   getStudentList()
+  loadConsultantTeachers()
 })
 </script>
 

@@ -3,7 +3,7 @@ import service from './axios'
 // 获取班级列表
 export const getClasses = (params) => {
   return service({
-    url: '/classes',
+    url: '/classes/',
     method: 'get',
     params
   })
@@ -12,7 +12,7 @@ export const getClasses = (params) => {
 // 获取班级详情
 export const getClassById = (classId) => {
   return service({
-    url: `/classes/${classId}`,
+    url: `/classes/${classId}/`,
     method: 'get'
   })
 }
@@ -20,7 +20,7 @@ export const getClassById = (classId) => {
 // 创建班级
 export const createClass = (data) => {
   return service({
-    url: '/classes',
+    url: '/classes/',
     method: 'post',
     data
   })
@@ -29,7 +29,7 @@ export const createClass = (data) => {
 // 更新班级信息
 export const updateClass = (classId, data) => {
   return service({
-    url: `/classes/${classId}`,
+    url: `/classes/${classId}/`,
     method: 'put',
     data
   })
@@ -38,7 +38,7 @@ export const updateClass = (classId, data) => {
 // 删除班级
 export const deleteClass = (classId) => {
   return service({
-    url: `/classes/${classId}`,
+    url: `/classes/${classId}/`,
     method: 'delete'
   })
 }
@@ -46,7 +46,7 @@ export const deleteClass = (classId) => {
 // 获取班级统计信息
 export const getClassStats = () => {
   return service({
-    url: '/classes/stats',
+    url: '/classes/stats/',
     method: 'get'
   })
 }
