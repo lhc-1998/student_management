@@ -40,3 +40,7 @@ def delete_employment(id: int, db: Session):
         db_employment.is_deleted = 1
         db.commit()
     return db_employment
+
+
+def get_avg_salary(db: Session):
+    return db.query(func.avg(EmploymentInfo.salary)).filter( EmploymentInfo.is_deleted == 0).scalar()
