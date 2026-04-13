@@ -2,8 +2,21 @@
   <div class="class-management">
     <el-card shadow="hover" class="search-card">
       <el-form :inline="true" :model="searchForm" class="search-form">
+        <el-form-item label="班级ID">
+          <el-input v-model="searchForm.class_id" placeholder="请输入班级ID" />
+        </el-form-item>
         <el-form-item label="班级名称">
           <el-input v-model="searchForm.class_name" placeholder="请输入班级名称" />
+        </el-form-item>
+        <el-form-item label="班主任">
+          <el-select v-model="searchForm.teacher_id" placeholder="请选择班主任" @change="handleTeacherSelect">
+            <el-option
+              v-for="teacher in teachers"
+              :key="teacher.teacher_id"
+              :label="`${teacher.name} (${teacher.teacher_id})`"
+              :value="teacher.teacher_id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
@@ -70,7 +83,9 @@ const router = useRouter()
 
 // 搜索表单
 const searchForm = reactive({
-  class_name: ''
+  class_id: '',
+  class_name: '',
+  teacher_id: ''
 })
 
 // 表格数据
@@ -79,6 +94,7 @@ const loading = ref(false)
 const total = ref(0)
 const currentPage = ref(1)
 const pageSize = ref(10)
+const teachers = ref([])
 const teacherMap = ref(new Map())
 const classCourseMap = ref(new Map())
 
@@ -167,6 +183,8 @@ const getTeachersInfo = async () => {
       res.data.forEach(teacher => {
         teacherMap.value.set(teacher.teacher_id, teacher)
       })
+      // 更新教师列表，用于班主任选择，只显示role=2的班主任
+      teachers.value = res.data.filter(teacher => teacher.role === 2)
     }
   } catch (error) {
     console.error('获取教师信息失败:', error)
@@ -194,6 +212,16 @@ const getClassCourseTeachers = async (classId) => {
   }
 }
 
+// 处理班主任选择
+const handleTeacherSelect = (teacherId) => {
+  // 查找选中的班主任信息
+  const selectedTeacher = teachers.value.find(teacher => teacher.teacher_id === teacherId)
+  if (selectedTeacher) {
+    // 选择的班主任信息会自动显示在输入框中，无需额外提示
+    console.log('已选择班主任：', selectedTeacher.name, '(', selectedTeacher.teacher_id, ')')
+  }
+}
+
 // 搜索班级
 const handleSearch = async () => {
   loading.value = true
@@ -207,6 +235,11 @@ const handleSearch = async () => {
       const res = await getClasses()
       classes.value = res.data?.filter(item => {
         return Object.entries(filters).every(([key, value]) => {
+          // 对于班级ID，使用精确匹配
+          if (key === 'class_id') {
+            return item[key] === value
+          }
+          // 对于其他字段，使用包含匹配
           return item[key]?.includes(value)
         })
       }) || []
@@ -312,8 +345,10 @@ const handleFormSubmit = async () => {
   }
 }
 
-onMounted(() => {
-  getClassList()
+onMounted(async () => {
+  // 先加载教师列表，再加载班级列表
+  await getTeachersInfo()
+  await getClassList()
 })
 </script>
 

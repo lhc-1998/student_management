@@ -78,7 +78,7 @@ export const getScoresBelow60 = () => {
 // 获取班级平均分
 export const getClassAverageScores = () => {
   return service({
-    url: '/scores/class-average',
+    url: '/scores/class-average-all',
     method: 'get'
   })
 }

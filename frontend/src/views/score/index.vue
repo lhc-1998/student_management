@@ -315,9 +315,7 @@ const columns = [
   { prop: 'student_id', label: '学生ID', width: '120' },
   { prop: 'course_id', label: '课程ID', width: '120' },
   { prop: 'exam_sequence', label: '考核序次', width: '120' },
-  { prop: 'score', label: '成绩', width: '80' },
-  { prop: 'create_time', label: '创建时间', width: '180' },
-  { prop: 'update_time', label: '更新时间', width: '180' }
+  { prop: 'score', label: '成绩', width: '80' }
 ]
 
 // 统计对话框
@@ -820,11 +818,8 @@ const handleAllHighScoreSubmit = async () => {
 // 初始化成绩分布图表
 const initScoreDistributionChart = async () => {
   try {
-    console.log('开始获取成绩数据...')
     const res = await getScores()
-    console.log('获取成绩数据成功:', res)
     const allScores = res.data || []
-    console.log('成绩数据:', allScores)
     
     // 统计分数分布
     const scoreRanges = {
@@ -849,12 +844,9 @@ const initScoreDistributionChart = async () => {
       }
     })
     
-    console.log('分数分布:', scoreRanges)
-    
     // 确保图表容器渲染完成
     setTimeout(() => {
       if (scoreDistributionChart.value) {
-        console.log('初始化成绩分布图表...')
         scoreDistributionChartInstance = echarts.init(scoreDistributionChart.value)
         scoreDistributionChartInstance.setOption({
           tooltip: {
@@ -891,9 +883,6 @@ const initScoreDistributionChart = async () => {
             }
           }]
         })
-        console.log('成绩分布图表初始化成功')
-      } else {
-        console.error('成绩分布图表容器不存在')
       }
     }, 100)
   } catch (error) {
@@ -904,23 +893,51 @@ const initScoreDistributionChart = async () => {
 // 初始化班级平均分图表
 const initClassAverageChart = async () => {
   try {
-    console.log('开始获取班级平均分数据...')
     const res = await getClassAverageScores()
-    console.log('获取班级平均分数据成功:', res)
     const classAverages = res.data || []
-    console.log('班级平均分数据:', classAverages)
+    
+    // 按考试分组
+    const examGroups = {}
+    classAverages.forEach(item => {
+      if (!examGroups[item.exam_sequence]) {
+        examGroups[item.exam_sequence] = {}
+      }
+      examGroups[item.exam_sequence][item.class_id] = item.average_score
+    })
+    
+    // 准备图表数据
+    const examSequences = Object.keys(examGroups).sort()
+    const classIds = [...new Set(classAverages.map(item => item.class_id))].sort()
+    
+    // 构建系列数据
+    const series = classIds.map((classId, index) => {
+      const colors = ['#1890ff', '#52c41a', '#faad14', '#ff4d4f', '#722ed1']
+      return {
+        name: classId,
+        type: 'line',
+        smooth: true,
+        data: examSequences.map(examSeq => {
+          return examGroups[examSeq][classId] || 0
+        }),
+        itemStyle: {
+          color: colors[index % colors.length]
+        }
+      }
+    })
     
     // 确保图表容器渲染完成
     setTimeout(() => {
       if (classAverageChart.value) {
-        console.log('初始化班级平均分图表...')
         classAverageChartInstance = echarts.init(classAverageChart.value)
         classAverageChartInstance.setOption({
           tooltip: {
             trigger: 'axis',
             axisPointer: {
-              type: 'shadow'
+              type: 'cross'
             }
+          },
+          legend: {
+            data: classIds
           },
           grid: {
             left: '3%',
@@ -930,7 +947,7 @@ const initClassAverageChart = async () => {
           },
           xAxis: {
             type: 'category',
-            data: classAverages.map(item => item.class_id),
+            data: examSequences,
             axisLabel: {
               interval: 0,
               rotate: 30
@@ -941,17 +958,8 @@ const initClassAverageChart = async () => {
             min: 0,
             max: 100
           },
-          series: [{
-            data: classAverages.map(item => item.average_score),
-            type: 'bar',
-            itemStyle: {
-              color: '#1890ff'
-            }
-          }]
+          series: series
         })
-        console.log('班级平均分图表初始化成功')
-      } else {
-        console.error('班级平均分图表容器不存在')
       }
     }, 100)
   } catch (error) {
@@ -1118,6 +1126,43 @@ const handleClassAverageDetail = async () => {
       const res = await getClassAverageScores()
       const classAverages = res.data || []
       
+      // 按班级分组
+      const classGroups = {}
+      classAverages.forEach(item => {
+        if (!classGroups[item.class_id]) {
+          classGroups[item.class_id] = []
+        }
+        classGroups[item.class_id].push({
+          exam_sequence: item.exam_sequence,
+          average_score: item.average_score
+        })
+      })
+      
+      // 准备图表数据
+      const classIds = Object.keys(classGroups)
+      const examSequences = [...new Set(classAverages.map(item => item.exam_sequence))].sort()
+      
+      // 构建系列数据
+      const series = examSequences.map((examSeq, index) => {
+        const colors = ['#1890ff', '#52c41a', '#faad14', '#ff4d4f', '#722ed1']
+        return {
+          name: `考试 ${examSeq}`,
+          type: 'bar',
+          data: classIds.map(classId => {
+            const examData = classGroups[classId].find(item => item.exam_sequence === examSeq)
+            return examData ? examData.average_score : 0
+          }),
+          itemStyle: {
+            color: colors[index % colors.length]
+          },
+          label: {
+            show: true,
+            position: 'top',
+            formatter: '{c}'
+          }
+        }
+      })
+      
       if (classAverageDetailChart.value) {
         classAverageDetailChartInstance = echarts.init(classAverageDetailChart.value)
         classAverageDetailChartInstance.setOption({
@@ -1127,6 +1172,9 @@ const handleClassAverageDetail = async () => {
               type: 'shadow'
             }
           },
+          legend: {
+            data: examSequences.map(seq => `考试 ${seq}`)
+          },
           grid: {
             left: '3%',
             right: '4%',
@@ -1135,7 +1183,7 @@ const handleClassAverageDetail = async () => {
           },
           xAxis: {
             type: 'category',
-            data: classAverages.map(item => item.class_id),
+            data: classIds,
             axisLabel: {
               interval: 0,
               rotate: 30
@@ -1146,18 +1194,7 @@ const handleClassAverageDetail = async () => {
             min: 0,
             max: 100
           },
-          series: [{
-            data: classAverages.map(item => item.average_score),
-            type: 'bar',
-            itemStyle: {
-              color: '#1890ff'
-            },
-            label: {
-              show: true,
-              position: 'top',
-              formatter: '{c}'
-            }
-          }]
+          series: series
         })
       }
     } catch (error) {
@@ -1318,6 +1355,7 @@ onUnmounted(() => {
 .chart-container {
   width: 100%;
   height: 300px;
+  min-width: 300px;
 }
 
 .chart-container.detail {
