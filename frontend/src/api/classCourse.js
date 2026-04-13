@@ -10,9 +10,9 @@ export const getClassCourses = (params) => {
 }
 
 // 获取班级课程关联详情
-export const getClassCourseById = (id) => {
+export const getClassCourseById = (classId, courseId) => {
   return service({
-    url: `/class-courses/${id}/`,
+    url: `/class-courses/${classId}/${courseId}/`,
     method: 'get'
   })
 }
@@ -43,18 +43,18 @@ export const createClassCourse = (data) => {
 }
 
 // 更新班级课程关联
-export const updateClassCourse = (id, data) => {
+export const updateClassCourse = (classId, courseId, data) => {
   return service({
-    url: `/class-courses/${id}/`,
+    url: `/class-courses/${classId}/${courseId}/`,
     method: 'put',
     data
   })
 }
 
 // 删除班级课程关联
-export const deleteClassCourse = (id) => {
+export const deleteClassCourse = (classId, courseId) => {
   return service({
-    url: `/class-courses/${id}/`,
+    url: `/class-courses/${classId}/${courseId}/`,
     method: 'delete'
   })
 }
@@ -78,11 +78,11 @@ export const batchUpdateClassCourses = (classCourses) => {
 }
 
 // 批量删除班级课程关联
-export const batchDeleteClassCourses = (ids) => {
+export const batchDeleteClassCourses = (classCoursePairs) => {
   return service({
     url: '/class-courses/batch/delete/',
     method: 'delete',
-    data: ids
+    data: classCoursePairs
   })
 }
 

@@ -391,7 +391,7 @@ const handleDeleteTeacher = (row) => {
     type: 'warning'
   }).then(async () => {
     try {
-      await deleteClassCourse(row.id)
+      await deleteClassCourse(row.class_id, row.course_id)
       ElMessage.success('删除成功')
       await getClassTeachers(selectedClass.value.class_id)
       // 保持分页参数不变
@@ -412,8 +412,11 @@ const handleBatchDelete = () => {
     type: 'warning'
   }).then(async () => {
     try {
-      const ids = selectedTeachers.value.map(item => item.id)
-      await batchDeleteClassCourses(ids)
+      const classCoursePairs = selectedTeachers.value.map(item => ({
+        class_id: item.class_id,
+        course_id: item.course_id
+      }))
+      await batchDeleteClassCourses(classCoursePairs)
       ElMessage.success('批量删除成功')
       await getClassTeachers(selectedClass.value.class_id)
       selectedTeachers.value = []
@@ -471,7 +474,7 @@ const handleFormSubmit = async () => {
     
     if (currentTeacher.value) {
       // 编辑
-      await updateClassCourse(currentTeacher.value.id, teacherData)
+      await updateClassCourse(currentTeacher.value.class_id, currentTeacher.value.course_id, teacherData)
       ElMessage.success('更新成功')
     } else {
       // 新增

@@ -16,16 +16,6 @@ async def get_class_courses(skip: int = 0, limit: int = 10, db: Session = Depend
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@class_course_router.get("/{id}/", response_model=BaseResponse[ClassCourseResponse], description="获取班级课程关联详情")
-async def get_class_course(id: int, db: Session = Depends(get_db)):
-    try:
-        class_course = classCourseDao.get_class_course_by_id(db, id)
-        if class_course:
-            return BaseResponse.success(data=class_course)
-        return BaseResponse.error(code=404, message="班级课程关联不存在")
-    except Exception as e:
-        return BaseResponse.error(message=str(e))
-
 @class_course_router.get("/class/{class_id}/", response_model=BaseResponse[List[ClassCourseResponse]], description="通过班级ID获取课程关联")
 async def get_class_courses_by_class(class_id: str, db: Session = Depends(get_db)):
     try:
@@ -39,6 +29,16 @@ async def get_class_courses_by_course(course_id: str, db: Session = Depends(get_
     try:
         class_courses = classCourseDao.get_class_courses_by_course_id(db, course_id)
         return BaseResponse.success(data=class_courses)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+@class_course_router.get("/{class_id}/{course_id}/", response_model=BaseResponse[ClassCourseResponse], description="获取班级课程关联详情")
+async def get_class_course(class_id: str, course_id: str, db: Session = Depends(get_db)):
+    try:
+        class_course = classCourseDao.get_class_course_by_class_and_course(db, class_id, course_id)
+        if class_course:
+            return BaseResponse.success(data=class_course)
+        return BaseResponse.error(code=404, message="班级课程关联不存在")
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
@@ -61,19 +61,23 @@ async def create_class_course(data: dict, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@class_course_router.put("/{id}/", response_model=BaseResponse[ClassCourseResponse], description="更新班级课程关联")
-async def update_class_course(id: int, data: dict, db: Session = Depends(get_db)):
+@class_course_router.put("/{class_id}/{course_id}/", response_model=BaseResponse[ClassCourseResponse], description="更新班级课程关联")
+async def update_class_course(class_id: str, course_id: str, data: dict, db: Session = Depends(get_db)):
     try:
-        class_id = data.get('class_id')
-        course_id = data.get('course_id')
         teacher_id = data.get('teacher_id')
         start_time = data.get('start_time')
         end_time = data.get('end_time')
         
-        if not course_id or not teacher_id:
-            return BaseResponse.error(code=400, message="课程ID和教师ID不能为空")
+        if not teacher_id:
+            return BaseResponse.error(code=400, message="教师ID不能为空")
             
-        updated_class_course = classCourseDao.update_class_course(db, id, class_id, course_id, teacher_id, start_time, end_time)
+        # 首先通过class_id和course_id获取班级课程关联
+        class_course = classCourseDao.get_class_course_by_class_and_course(db, class_id, course_id)
+        if not class_course:
+            return BaseResponse.error(code=404, message="班级课程关联不存在")
+        
+        # 然后使用id更新
+        updated_class_course = classCourseDao.update_class_course(db, class_course.id, class_id, course_id, teacher_id, start_time, end_time)
         if updated_class_course:
             return BaseResponse.success(message="更新成功", data=updated_class_course)
         return BaseResponse.error(code=404, message="班级课程关联不存在")
@@ -82,10 +86,16 @@ async def update_class_course(id: int, data: dict, db: Session = Depends(get_db)
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@class_course_router.delete("/{id}/", response_model=BaseResponse, description="删除班级课程关联")
-async def delete_class_course(id: int, db: Session = Depends(get_db)):
+@class_course_router.delete("/{class_id}/{course_id}/", response_model=BaseResponse, description="删除班级课程关联")
+async def delete_class_course(class_id: str, course_id: str, db: Session = Depends(get_db)):
     try:
-        result = classCourseDao.delete_class_course(db, id)
+        # 首先通过class_id和course_id获取班级课程关联
+        class_course = classCourseDao.get_class_course_by_class_and_course(db, class_id, course_id)
+        if not class_course:
+            return BaseResponse.error(code=404, message="班级课程关联不存在")
+        
+        # 然后使用id删除
+        result = classCourseDao.delete_class_course(db, class_course.id)
         if result:
             return BaseResponse.success(message="删除成功")
         return BaseResponse.error(code=404, message="班级课程关联不存在")
@@ -113,9 +123,9 @@ async def batch_update_class_courses(class_courses: List[dict], db: Session = De
         return BaseResponse.error(message=str(e))
 
 @class_course_router.delete("/batch/delete/", response_model=BaseResponse, description="批量删除班级课程关联")
-async def batch_delete_class_courses(ids: List[int], db: Session = Depends(get_db)):
+async def batch_delete_class_courses(class_course_pairs: List[dict], db: Session = Depends(get_db)):
     try:
-        deleted_courses = classCourseDao.batch_delete_class_courses(db, ids)
+        deleted_courses = classCourseDao.batch_delete_class_courses(db, class_course_pairs)
         return BaseResponse.success(message=f"批量删除成功，共删除 {len(deleted_courses)} 条记录")
     except Exception as e:
         return BaseResponse.error(message=str(e))

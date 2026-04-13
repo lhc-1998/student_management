@@ -43,6 +43,16 @@ def get_class_course_by_id(db: Session, id: int):
     return _add_related_info(class_course, db)
 
 
+def get_class_course_by_class_and_course(db: Session, class_id: str, course_id: str):
+    """通过班级ID和课程ID获取班级课程关联"""
+    class_course = db.query(ClassCourse).filter(
+        ClassCourse.class_id == class_id,
+        ClassCourse.course_id == course_id,
+        ClassCourse.is_deleted == 0
+    ).first()
+    return _add_related_info(class_course, db)
+
+
 def get_class_courses_by_class_id(db: Session, class_id: str):
     """通过班级ID获取课程关联"""
     class_courses = db.query(ClassCourse).filter(ClassCourse.class_id == class_id, ClassCourse.is_deleted == 0).all()
@@ -85,9 +95,9 @@ def create_class_course(db: Session, class_id: str, course_id: str, teacher_id: 
     return db_class_course
 
 
-def update_class_course(db: Session, id: int, class_id=None, course_id=None, teacher_id=None, start_time=None, end_time=None):
+def update_class_course(db: Session, class_id: str, course_id: str, new_class_id=None, new_course_id=None, teacher_id=None, start_time=None, end_time=None):
     """更新班级课程关联"""
-    db_class_course = get_class_course_by_id(db, id)
+    db_class_course = get_class_course_by_class_and_course(db, class_id, course_id)
     if not db_class_course:
         return None
     
@@ -98,10 +108,10 @@ def update_class_course(db: Session, id: int, class_id=None, course_id=None, tea
             raise ValueError(message)
     
     update_data = {}
-    if class_id is not None:
-        update_data['class_id'] = class_id
-    if course_id is not None:
-        update_data['course_id'] = course_id
+    if new_class_id is not None:
+        update_data['class_id'] = new_class_id
+    if new_course_id is not None:
+        update_data['course_id'] = new_course_id
     if teacher_id is not None:
         update_data['teacher_id'] = teacher_id
     if start_time is not None:
@@ -114,12 +124,12 @@ def update_class_course(db: Session, id: int, class_id=None, course_id=None, tea
     
     db.commit()
     db.refresh(db_class_course)
-    return db_class_course
+    return _add_related_info(db_class_course, db)
 
 
-def delete_class_course(db: Session, id: int):
+def delete_class_course(db: Session, class_id: str, course_id: str):
     """删除班级课程关联"""
-    db_class_course = get_class_course_by_id(db, id)
+    db_class_course = get_class_course_by_class_and_course(db, class_id, course_id)
     if db_class_course:
         db_class_course.is_deleted = 1
         db.commit()
@@ -163,9 +173,10 @@ def batch_update_class_courses(db: Session, class_courses):
         db.begin()
         updated_courses = []
         for course_data in class_courses:
-            db_class_course = get_class_course_by_id(db, course_data['id'])
+            # 使用 class_id 和 course_id 作为查询条件
+            db_class_course = get_class_course_by_class_and_course(db, course_data['class_id'], course_data['course_id'])
             if not db_class_course:
-                raise ValueError(f"班级课程关联ID {course_data['id']} 不存在")
+                raise ValueError(f"班级课程关联 {course_data['class_id']}-{course_data['course_id']} 不存在")
             
             # 如果更新教师ID，验证教师类型
             if 'teacher_id' in course_data:
@@ -182,10 +193,10 @@ def batch_update_class_courses(db: Session, class_courses):
             
             # 更新字段
             update_data = {}
-            if 'class_id' in course_data:
-                update_data['class_id'] = course_data['class_id']
-            if 'course_id' in course_data:
-                update_data['course_id'] = course_data['course_id']
+            if 'new_class_id' in course_data:
+                update_data['class_id'] = course_data['new_class_id']
+            if 'new_course_id' in course_data:
+                update_data['course_id'] = course_data['new_course_id']
             if 'teacher_id' in course_data:
                 update_data['teacher_id'] = course_data['teacher_id']
             if 'start_time' in course_data:
@@ -204,13 +215,15 @@ def batch_update_class_courses(db: Session, class_courses):
         db.rollback()
         raise e
 
-def batch_delete_class_courses(db: Session, ids):
+def batch_delete_class_courses(db: Session, class_course_pairs):
     """批量删除班级课程关联"""
     try:
         db.begin()
         deleted_courses = []
-        for id in ids:
-            db_class_course = get_class_course_by_id(db, id)
+        for pair in class_course_pairs:
+            class_id = pair['class_id']
+            course_id = pair['course_id']
+            db_class_course = get_class_course_by_class_and_course(db, class_id, course_id)
             if db_class_course:
                 db_class_course.is_deleted = 1
                 deleted_courses.append(db_class_course)

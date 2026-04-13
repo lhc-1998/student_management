@@ -96,7 +96,7 @@
           <el-button size="small" @click="openEditCourseDialog(row)">
             编辑
           </el-button>
-          <el-button size="small" type="danger" @click="deleteCourse(row.id)">
+          <el-button size="small" type="danger" @click="deleteCourse(row)">
             删除
           </el-button>
         </template>
@@ -476,9 +476,7 @@ const updateCourse = async () => {
     }
     
     // 调用API更新班级课程关联
-    await updateClassCourse(id, {
-      class_id: classId,
-      course_id,
+    await updateClassCourse(classId, course_id, {
       teacher_id,
       start_time,
       end_time
@@ -498,7 +496,7 @@ const updateCourse = async () => {
 }
 
 // 删除课程
-const deleteCourse = async (id) => {
+const deleteCourse = async (row) => {
   try {
     // 确认删除
     if (!confirm('确定要删除这条授课记录吗？')) {
@@ -506,7 +504,7 @@ const deleteCourse = async (id) => {
     }
     
     // 调用API删除班级课程关联
-    await deleteClassCourse(id)
+    await deleteClassCourse(row.class_id, row.course_id)
     
     ElMessage.success('删除授课成功')
     
