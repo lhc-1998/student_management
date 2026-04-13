@@ -1,3 +1,4 @@
+from model.classInfo import ClassesInfo
 from model.teacherInfo import TeacherInfo, TeacherRole
 from sqlalchemy.orm import Session
 from schema.teacherSchema import TeacherCreate, TeacherUpdate, TeacherResponse
@@ -55,3 +56,15 @@ def delete_teacher(id: int, db: Session):
         db_teacher.is_deleted = 1
         db.commit()
     return db_teacher
+
+
+# --------------- 连表查询：教师 + 代班信息 ---------------
+def get_teacher_with_substitute(teacher_id: str, db: Session):
+    return db.query(TeacherInfo, ClassesInfo) \
+        .join(ClassesInfo, (TeacherInfo.teacher_id == ClassesInfo.teacher_id)
+              & (ClassesInfo.is_deleted == 0)) \
+        .filter(
+        TeacherInfo.teacher_id == teacher_id,
+        TeacherInfo.is_deleted == 0,  # 逻辑删除
+        TeacherInfo.role.in_([1, 2]),
+    ).order_by(ClassesInfo.start_date.desc()).first()
