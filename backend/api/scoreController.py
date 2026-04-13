@@ -49,13 +49,17 @@ async def get_score_stats(db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@score_router.get("/above-80", response_model=BaseResponse[List[dict]], description="获取80分以上的学生")
-async def get_scores_above_80(db: Session = Depends(get_db)):
+@score_router.get("/above/{threshold}", response_model=BaseResponse[List[dict]], description="获取指定分数以上的学生")
+async def get_scores_above_threshold(threshold: float = 80, db: Session = Depends(get_db)):
     try:
+        # 验证阈值参数
+        if threshold < 0 or threshold > 100:
+            return BaseResponse.error(code=400, message="阈值必须在0到100之间")
+        
         from model.scoreInfo import GradeReport
         from model.studentsInfo import StudentsInfo
         
-        # 获取80分以上的成绩，并关联学生信息
+        # 获取指定分数以上的成绩，并关联学生信息
         scores = db.query(
             GradeReport.student_id,
             StudentsInfo.name,
@@ -63,7 +67,7 @@ async def get_scores_above_80(db: Session = Depends(get_db)):
         ).join(
             StudentsInfo, GradeReport.student_id == StudentsInfo.student_id
         ).filter(
-            GradeReport.score >= 80,
+            GradeReport.score >= threshold,
             GradeReport.is_deleted == 0,
             StudentsInfo.is_deleted == 0
         ).all()
@@ -82,9 +86,16 @@ async def get_scores_above_80(db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@score_router.get("/below-60", response_model=BaseResponse[List[dict]], description="获取两次以上不及格的学生")
-async def get_scores_below_60(db: Session = Depends(get_db)):
+@score_router.get("/below/{score_threshold}/{count_threshold}", response_model=BaseResponse[List[dict]], description="获取指定次数以上不及格的学生")
+async def get_scores_below_threshold(score_threshold: float = 60, count_threshold: int = 2, db: Session = Depends(get_db)):
     try:
+        # 验证阈值参数
+        if score_threshold < 0 or score_threshold > 100:
+            return BaseResponse.error(code=400, message="分数阈值必须在0到100之间")
+        if count_threshold < 1:
+            
+            return BaseResponse.error(code=400, message="次数阈值必须大于等于1")
+        
         from model.scoreInfo import GradeReport
         from model.studentsInfo import StudentsInfo
         from sqlalchemy import func
@@ -94,15 +105,15 @@ async def get_scores_below_60(db: Session = Depends(get_db)):
             GradeReport.student_id,
             func.count(GradeReport.id).label("fail_count")
         ).filter(
-            GradeReport.score < 60,
+            GradeReport.score < score_threshold,
             GradeReport.is_deleted == 0
         ).group_by(
             GradeReport.student_id
         ).having(
-            func.count(GradeReport.id) >= 2
+            func.count(GradeReport.id) >= count_threshold
         ).subquery()
         
-        # 获取不及格次数大于等于2的学生信息和成绩
+        # 获取不及格次数大于等于指定阈值的学生信息和成绩
         scores = db.query(
             GradeReport.student_id,
             StudentsInfo.name,
@@ -113,7 +124,7 @@ async def get_scores_below_60(db: Session = Depends(get_db)):
         ).join(
             fail_count, GradeReport.student_id == fail_count.c.student_id
         ).filter(
-            GradeReport.score < 60,
+            GradeReport.score < score_threshold,
             GradeReport.is_deleted == 0,
             StudentsInfo.is_deleted == 0
         ).all()

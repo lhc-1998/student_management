@@ -18,15 +18,6 @@ class ScoreUpdate(BaseModel):
 
 class ScoreResponse(ScoreBase):
     id: int
-    create_time: str
-    update_time: str
-
-    @field_validator('create_time', 'update_time', mode='before')
-    @classmethod
-    def format_datetime(cls, v):
-        if isinstance(v, datetime):
-            return v.strftime('%Y-%m-%d %H:%M:%S')
-        return v
 
     class Config:
         from_attributes = True

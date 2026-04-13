@@ -67,16 +67,23 @@ async def get_salary_stats(db: Session = Depends(get_db)):
         # 从数据库获取就业信息，并按薪资降序排序
         from model.employmentInfo import EmploymentInfo
         from model.studentsInfo import StudentsInfo
+        from model.classInfo import ClassesInfo
         
-        # 联合查询获取学生姓名和薪资
+        # 联合查询获取学生姓名、班级、就业时间、就业公司和薪资
         employment_data = db.query(
             StudentsInfo.name,
+            ClassesInfo.class_name,
+            EmploymentInfo.offer_date,
+            EmploymentInfo.company_name,
             EmploymentInfo.salary
         ).join(
             StudentsInfo, EmploymentInfo.student_id == StudentsInfo.student_id
+        ).outerjoin(
+            ClassesInfo, StudentsInfo.class_id == ClassesInfo.class_id
         ).filter(
             EmploymentInfo.is_deleted == 0,
             StudentsInfo.is_deleted == 0,
+            ClassesInfo.is_deleted == 0,
             EmploymentInfo.salary.isnot(None)
         ).order_by(
             EmploymentInfo.salary.desc()
@@ -84,8 +91,127 @@ async def get_salary_stats(db: Session = Depends(get_db)):
         
         # 转换为所需格式
         result = []
-        for name, salary in employment_data:
-            result.append({"name": name, "salary": salary})
+        for name, class_name, offer_date, company_name, salary in employment_data:
+            result.append({
+                "name": name,
+                "class_name": class_name,
+                "employment_date": offer_date.strftime('%Y-%m-%d') if offer_date else None,
+                "company_name": company_name,
+                "salary": salary
+            })
+        
+        # 如果没有数据，返回空列表
+        if not result:
+            return BaseResponse.success(data=[])
+        
+        return BaseResponse.success(data=result)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+"""
+统计每个学生的就业时长
+"""
+@employment_router.get("/stats/duration", response_model=BaseResponse, description="统计每个学生的就业时长")
+async def get_employment_duration(db: Session = Depends(get_db)):
+    try:
+        # 从数据库获取就业信息
+        from model.employmentInfo import EmploymentInfo
+        from model.studentsInfo import StudentsInfo
+        from model.classInfo import ClassesInfo
+        
+        # 联合查询获取学生姓名、班级、就业开放时间、offer下发时间
+        employment_data = db.query(
+            StudentsInfo.name,
+            ClassesInfo.class_name,
+            EmploymentInfo.employment_open_date,
+            EmploymentInfo.offer_date
+        ).join(
+            StudentsInfo, EmploymentInfo.student_id == StudentsInfo.student_id
+        ).outerjoin(
+            ClassesInfo, StudentsInfo.class_id == ClassesInfo.class_id
+        ).filter(
+            EmploymentInfo.is_deleted == 0,
+            StudentsInfo.is_deleted == 0,
+            ClassesInfo.is_deleted == 0,
+            EmploymentInfo.employment_open_date.isnot(None),
+            EmploymentInfo.offer_date.isnot(None)
+        ).all()
+        
+        # 转换为所需格式，并计算就业时长
+        result = []
+        for name, class_name, employment_open_date, offer_date in employment_data:
+            # 计算就业时长（天数）
+            duration = (offer_date - employment_open_date).days if offer_date and employment_open_date else None
+            
+            result.append({
+                "name": name,
+                "class_name": class_name,
+                "employment_open_date": employment_open_date.strftime('%Y-%m-%d') if employment_open_date else None,
+                "offer_date": offer_date.strftime('%Y-%m-%d') if offer_date else None,
+                "duration_days": duration
+            })
+        
+        # 如果没有数据，返回空列表
+        if not result:
+            return BaseResponse.success(data=[])
+        
+        return BaseResponse.success(data=result)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+"""
+统计每个班级的就业时长
+"""
+@employment_router.get("/stats/class-duration", response_model=BaseResponse, description="统计每个班级的就业时长")
+async def get_class_employment_duration(db: Session = Depends(get_db)):
+    try:
+        # 从数据库获取就业信息
+        from model.employmentInfo import EmploymentInfo
+        from model.studentsInfo import StudentsInfo
+        from model.classInfo import ClassesInfo
+        from sqlalchemy import func
+        
+        # 首先获取所有班级
+        all_classes = db.query(ClassesInfo.class_name).filter(ClassesInfo.is_deleted == 0).all()
+        class_names = [cls.class_name for cls in all_classes]
+        
+        # 联合查询获取班级名称、就业开放时间、offer下发时间
+        employment_data = db.query(
+            ClassesInfo.class_name,
+            EmploymentInfo.employment_open_date,
+            EmploymentInfo.offer_date
+        ).join(
+            StudentsInfo, EmploymentInfo.student_id == StudentsInfo.student_id
+        ).outerjoin(
+            ClassesInfo, StudentsInfo.class_id == ClassesInfo.class_id
+        ).filter(
+            EmploymentInfo.is_deleted == 0,
+            StudentsInfo.is_deleted == 0,
+            ClassesInfo.is_deleted == 0,
+            EmploymentInfo.employment_open_date.isnot(None),
+            EmploymentInfo.offer_date.isnot(None)
+        ).all()
+        
+        # 按班级分组，计算每个班级的平均就业时长
+        class_duration = {}
+        for class_name, employment_open_date, offer_date in employment_data:
+            # 计算就业时长（天数）
+            duration = (offer_date - employment_open_date).days if offer_date and employment_open_date else None
+            if duration:
+                if class_name not in class_duration:
+                    class_duration[class_name] = []
+                class_duration[class_name].append(duration)
+        
+        # 计算每个班级的平均就业时长，确保所有班级都被包含
+        result = []
+        for class_name in class_names:
+            durations = class_duration.get(class_name, [])
+            avg_duration = sum(durations) / len(durations) if durations else 0
+            result.append({
+                "class_name": class_name,
+                "average_duration_days": round(avg_duration, 2),
+                "total_students": len(durations)
+            })
         
         # 如果没有数据，返回空列表
         if not result:

@@ -130,5 +130,64 @@ async def get_student_gender_stats(db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
+"""
+统计每个班级的人数以及男女生的人数
+"""
+@stu_router.get("/stats/class", response_model=BaseResponse, description="统计每个班级的人数以及男女生的人数")
+async def get_class_stats(db: Session = Depends(get_db)):
+    try:
+        from sqlalchemy import func
+        
+        # 按班级分组，统计每个班级的总人数
+        class_total = db.query(
+            StudentsInfo.class_id,
+            func.count(StudentsInfo.id).label('total')
+        ).filter(
+            StudentsInfo.is_deleted == 0
+        ).group_by(
+            StudentsInfo.class_id
+        ).all()
+        
+        # 按班级和性别分组，统计每个班级的男生人数
+        class_male = db.query(
+            StudentsInfo.class_id,
+            func.count(StudentsInfo.id).label('male')
+        ).filter(
+            StudentsInfo.is_deleted == 0,
+            StudentsInfo.gender == "男"
+        ).group_by(
+            StudentsInfo.class_id
+        ).all()
+        
+        # 按班级和性别分组，统计每个班级的女生人数
+        class_female = db.query(
+            StudentsInfo.class_id,
+            func.count(StudentsInfo.id).label('female')
+        ).filter(
+            StudentsInfo.is_deleted == 0,
+            StudentsInfo.gender == "女"
+        ).group_by(
+            StudentsInfo.class_id
+        ).all()
+        
+        # 将结果转换为字典，方便后续处理
+        total_dict = {item.class_id: item.total for item in class_total}
+        male_dict = {item.class_id: item.male for item in class_male}
+        female_dict = {item.class_id: item.female for item in class_female}
+        
+        # 构建最终结果
+        result = []
+        for class_id, total in total_dict.items():
+            result.append({
+                "class_id": class_id,
+                "total": total,
+                "male": male_dict.get(class_id, 0),
+                "female": female_dict.get(class_id, 0)
+            })
+        
+        return BaseResponse.success(data=result)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
 
 

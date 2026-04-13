@@ -19,9 +19,9 @@ class TeacherUpdate(BaseModel):
     role: Optional[int] = None
 
 class TeacherResponse(TeacherBase):
-    id: int
-    create_time: datetime
-    update_time: datetime
+    # id: int
+    # create_time: datetime
+    # update_time: datetime
     role_name: Optional[str] = None
 
     class Config:
