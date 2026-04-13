@@ -233,3 +233,39 @@ def get_scores_above_threshold(threshold: float, db: Session):
     ]
 
     return result
+
+
+def get_score_by_multi_condt(student_id,course_id:str,exam_sequence:str,skip:int,limit:int,db: Session):
+    # 构建查询条件
+    query = db.query(GradeReport).filter(GradeReport.is_deleted == 0)
+
+    # 如果同时提供了三个条件，查询同时满足这三个条件的记录
+    if student_id and course_id and exam_sequence:
+        query = query.filter(GradeReport.student_id == student_id,
+                             GradeReport.course_id == course_id,
+                             GradeReport.exam_sequence.like(f"%{exam_sequence.strip()}%"))
+    # 如果同时提供了student_id和course_id，查询同时满足这两个条件的记录
+    elif student_id and course_id:
+        query = query.filter(GradeReport.student_id == student_id,
+                             GradeReport.course_id == course_id)
+    # 如果同时提供了student_id和exam_sequence，查询同时满足这两个条件的记录
+    elif student_id and exam_sequence:
+        query = query.filter(GradeReport.student_id == student_id,
+                             GradeReport.exam_sequence.like(f"%{exam_sequence.strip()}%"))
+    # 如果同时提供了course_id和exam_sequence，查询同时满足这两个条件的记录
+    elif course_id and exam_sequence:
+        query = query.filter(GradeReport.course_id == course_id,
+                             GradeReport.exam_sequence.like(f"%{exam_sequence.strip()}%"))
+    # 如果只提供了student_id，只根据student_id查询
+    elif student_id:
+        query = query.filter(GradeReport.student_id == student_id)
+    # 如果只提供了course_id，只根据course_id查询
+    elif course_id:
+        query = query.filter(GradeReport.course_id == course_id)
+    # 如果只提供了exam_sequence，只根据exam_sequence查询
+    elif exam_sequence:
+        query = query.filter(GradeReport.exam_sequence.like(f"%{exam_sequence.strip()}%"))
+
+    # 执行查询并返回结果
+    stu_sco = query.offset(skip).limit(limit).all()
+    return stu_sco
