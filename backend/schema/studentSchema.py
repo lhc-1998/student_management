@@ -7,8 +7,8 @@ class StudentBase(BaseModel):
     name: str = Field(..., description="学生姓名")
     class_id: str = Field(..., description="班级 ID")
     advisor_id: Optional[str] = Field(None, description="顾问教师 ID")
-    age: Optional[int] = Field(None, description="年龄")
-    gender: Optional[str] = Field(None, description="性别")
+    age: int = Field(..., description="年龄")
+    gender: str = Field(..., description="性别", pattern="^[男女]$" )
     hometown: Optional[str] = Field(None, description="籍贯")
     school: Optional[str] = Field(None, description="毕业院校")
     major: Optional[str] = Field(None, description="专业")
@@ -20,12 +20,11 @@ class StudentCreate(StudentBase):
     pass
 
 class StudentUpdate(BaseModel):
-    student_id: Optional[str] = None
     name: Optional[str] = None
     class_id: Optional[str] = None
     advisor_id: Optional[str] = None
     age: Optional[int] = None
-    gender: Optional[str] = None
+    gender: Optional[str] = Field(None, description="性别",pattern="^[男女]$")
     hometown: Optional[str] = None
     school: Optional[str] = None
     major: Optional[str] = None
@@ -36,6 +35,13 @@ class StudentUpdate(BaseModel):
 
 
 class StudentResponse(StudentBase):
+    class_name: Optional[str] = Field(None, description="班级名称")
+    advisor_name: Optional[str] = Field(None, description="顾问教师姓名")
+
+    class Config:
+        from_attributes = True
+
+class StudentUpdateResponse(StudentUpdate):
     class_name: Optional[str] = Field(None, description="班级名称")
     advisor_name: Optional[str] = Field(None, description="顾问教师姓名")
 
