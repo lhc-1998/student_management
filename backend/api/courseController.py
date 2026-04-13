@@ -16,10 +16,10 @@ async def get_courses(skip: int = 0, limit: int = 10, db: Session = Depends(get_
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@course_router.get("/{id}", response_model=BaseResponse[CourseResponse])
-async def get_course(id: int, db: Session = Depends(get_db)):
+@course_router.get("/{course_id}", response_model=BaseResponse[CourseResponse])
+async def get_course(course_id: str, db: Session = Depends(get_db)):
     try:
-        course = courseDao.get_course_by_id(id, db)
+        course = courseDao.get_course_by_course_id(course_id, db)
         if course:
             return BaseResponse.success(data=course)
         return BaseResponse.error(code=404, message="课程不存在")
@@ -38,20 +38,20 @@ async def create_course(course: CourseCreate, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@course_router.put("/{id}", response_model=BaseResponse[CourseResponse])
-async def update_course(id: int, course: CourseUpdate, db: Session = Depends(get_db)):
+@course_router.put("/{course_id}", response_model=BaseResponse[CourseResponse])
+async def update_course(course_id: str, course: CourseUpdate, db: Session = Depends(get_db)):
     try:
-        updated_course = courseDao.update_course(id, course, db)
+        updated_course = courseDao.update_course(course_id, course, db)
         if updated_course:
             return BaseResponse.success(message="更新成功", data=updated_course)
         return BaseResponse.error(code=404, message="课程不存在")
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@course_router.delete("/{id}", response_model=BaseResponse)
-async def delete_course(id: int, db: Session = Depends(get_db)):
+@course_router.delete("/{course_id}", response_model=BaseResponse)
+async def delete_course(course_id: str, db: Session = Depends(get_db)):
     try:
-        result = courseDao.delete_course(id, db)
+        result = courseDao.delete_course(course_id, db)
         if result:
             return BaseResponse.success(message="删除成功")
         return BaseResponse.error(code=404, message="课程不存在")
