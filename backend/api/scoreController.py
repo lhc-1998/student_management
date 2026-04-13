@@ -105,14 +105,6 @@ async def get_score(id: int, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-# @score_router.post("/", response_model=BaseResponse[ScoreResponse], description="创建新成绩")
-# async def create_score(score: ScoreCreate, db: Session = Depends(get_db)):
-#     try:
-#         new_score = scoreDao.create_score(score, db)
-#         return BaseResponse.success(message="创建成功", data=new_score)
-#     except Exception as e:
-#         return BaseResponse.error(message=str(e))
-# 创建新成绩
 @score_router.post("/", response_model=BaseResponse[ScoreResponse], description="创建新成绩")
 async def create_score(score: ScoreCreate, db: Session = Depends(get_db)):
     #新增学生存在性判断
