@@ -168,7 +168,7 @@ const getStatistics = async () => {
     if (classStatsRes.data && classStatsRes.data.length > 0) {
       classStatsData.value = {
         xAxis: classStatsRes.data.map(item => item.class_name || item.class_id),
-        seriesData: classStatsRes.data.map(item => item.total)
+        seriesData: classStatsRes.data.map(item => item.total_students)
       }
     } else {
       classStatsData.value = {
