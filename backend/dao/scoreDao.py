@@ -13,6 +13,9 @@ def get_score_by_id(id: int, db: Session):
 def get_scores_by_student(student_id: str, db: Session):
     return db.query(GradeReport).filter(GradeReport.student_id == student_id, GradeReport.is_deleted == 0).all()
 
+def get_student_by_student_id(student_id: str, db: Session):
+    return db.query(StudentsInfo).filter(StudentsInfo.student_id == student_id, StudentsInfo.is_deleted == 0).all()
+
 def get_class_average_score(class_id: str, exam_sequence: str, db: Session):
     """获取班级某次考试的平均分"""
     # 首先获取该班级的所有学生ID
@@ -20,20 +23,20 @@ def get_class_average_score(class_id: str, exam_sequence: str, db: Session):
         StudentsInfo.class_id == class_id,
         StudentsInfo.is_deleted == 0
     ).all()
-    
+
     if not students:
         return 0.0
-    
+
     # 提取学生ID列表
     student_ids = [student.student_id for student in students]
-    
+
     # 计算这些学生在该次考试中的平均分
     average_score = db.query(func.avg(GradeReport.score)).filter(
         GradeReport.student_id.in_(student_ids),
         GradeReport.exam_sequence == exam_sequence,
         GradeReport.is_deleted == 0
     ).scalar()
-    
+
     return float(average_score) if average_score else 0.0
 
 def get_student_exam_count(student_id: str, db: Session, min_score=None, max_score=None):
@@ -42,16 +45,16 @@ def get_student_exam_count(student_id: str, db: Session, min_score=None, max_sco
         GradeReport.student_id == student_id,
         GradeReport.is_deleted == 0
     )
-    
+
     # 根据分数范围筛选
     if min_score is not None:
         query = query.filter(GradeReport.score >= min_score)
     if max_score is not None:
         query = query.filter(GradeReport.score <= max_score)
-    
+
     # 获取符合条件的考试记录
     exams = query.all()
-    
+
     return {
         "total_exams": len(exams),
         "exams": exams
@@ -118,10 +121,10 @@ def get_students_with_all_scores_above_threshold(threshold: float, db: Session):
     """获取所有考试成绩均达到指定分数阈值以上的学生"""
     # 获取所有学生ID
     students = db.query(StudentsInfo).filter(StudentsInfo.is_deleted == 0).all()
-    
+
     if not students:
         return []
-    
+
     result = []
     for student in students:
         # 获取该学生的所有考试记录
@@ -129,14 +132,14 @@ def get_students_with_all_scores_above_threshold(threshold: float, db: Session):
             GradeReport.student_id == student.student_id,
             GradeReport.is_deleted == 0
         ).all()
-        
+
         # 检查该学生是否有考试记录
         if not scores:
             continue
-        
+
         # 检查所有考试成绩是否都不低于阈值
         all_above_threshold = all(score.score >= threshold for score in scores)
-        
+
         if all_above_threshold:
             # 构建学生信息和考试记录
             student_info = {
@@ -156,7 +159,7 @@ def get_students_with_all_scores_above_threshold(threshold: float, db: Session):
                 ]
             }
             result.append(student_info)
-    
+
     return result
 
 def get_students_below_threshold(score_threshold: float = 60, count_threshold: int = 2, db: Session = None):
@@ -173,7 +176,7 @@ def get_students_below_threshold(score_threshold: float = 60, count_threshold: i
     ).having(
         func.count(GradeReport.id) >= count_threshold
     ).subquery()
-    
+
     # 获取不及格次数大于等于指定阈值的学生信息和成绩
     scores = db.query(
         GradeReport.student_id,
@@ -189,7 +192,7 @@ def get_students_below_threshold(score_threshold: float = 60, count_threshold: i
         GradeReport.is_deleted == 0,
         StudentsInfo.is_deleted == 0
     ).all()
-    
+
     # 转换为字典列表
     result = [
         {
@@ -200,8 +203,9 @@ def get_students_below_threshold(score_threshold: float = 60, count_threshold: i
         }
         for score in scores
     ]
-    
+
     return result
+
 
 def get_scores_above_threshold(threshold: float, db: Session):
     """获取指定分数以上的学生"""
@@ -217,7 +221,7 @@ def get_scores_above_threshold(threshold: float, db: Session):
         GradeReport.is_deleted == 0,
         StudentsInfo.is_deleted == 0
     ).all()
-    
+
     # 转换为字典列表
     result = [
         {
@@ -227,5 +231,5 @@ def get_scores_above_threshold(threshold: float, db: Session):
         }
         for score in scores
     ]
-    
+
     return result

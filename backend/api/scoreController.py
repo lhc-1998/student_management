@@ -1,6 +1,6 @@
 from db.database import get_db
-from fastapi import APIRouter, Depends
-from dao import scoreDao
+from fastapi import APIRouter, Depends, Query
+from dao import scoreDao, courseDao
 from schema.scoreSchema import ScoreCreate, ScoreUpdate, ScoreResponse
 from schema.base_response import BaseResponse
 from sqlalchemy.orm import Session
@@ -105,9 +105,25 @@ async def get_score(id: int, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
+# @score_router.post("/", response_model=BaseResponse[ScoreResponse], description="创建新成绩")
+# async def create_score(score: ScoreCreate, db: Session = Depends(get_db)):
+#     try:
+#         new_score = scoreDao.create_score(score, db)
+#         return BaseResponse.success(message="创建成功", data=new_score)
+#     except Exception as e:
+#         return BaseResponse.error(message=str(e))
+# 创建新成绩
 @score_router.post("/", response_model=BaseResponse[ScoreResponse], description="创建新成绩")
 async def create_score(score: ScoreCreate, db: Session = Depends(get_db)):
+    #新增学生存在性判断
     try:
+        stu_exist = scoreDao.get_student_by_student_id(score.student_id, db)
+        if not stu_exist:
+            return BaseResponse.success(message="该学生id不存在")
+        sco_exist = courseDao.get_course_by_course_id(score.course_id, db)
+        if not sco_exist:
+            return BaseResponse.success(message="该课程id不存在")
+        ###原有功能
         new_score = scoreDao.create_score(score, db)
         return BaseResponse.success(message="创建成功", data=new_score)
     except Exception as e:
@@ -122,6 +138,7 @@ async def update_score(id: int, score: ScoreUpdate, db: Session = Depends(get_db
         return BaseResponse.error(code=404, message="成绩不存在")
     except Exception as e:
         return BaseResponse.error(message=str(e))
+
 
 @score_router.delete("/{id}", response_model=BaseResponse, description="删除成绩")
 async def delete_score(id: int, db: Session = Depends(get_db)):
@@ -166,5 +183,21 @@ async def get_students_above_threshold(threshold: float, db: Session = Depends(g
     try:
         result = scoreDao.get_students_with_all_scores_above_threshold(threshold, db)
         return BaseResponse.success(data=result)
+    except Exception as e:
+        return BaseResponse.error(message=str(e))
+
+
+#多条件查询
+@score_router.get("/mults/",response_model=BaseResponse[List[ScoreResponse]], description="多条件查询")
+async def get_score_mults(
+                            student_id:str= Query(...,description="学生ID"),
+                            course_id:str = Query(None,description="课程ID"),
+                            exam_sequence = Query(None,description="考试次序，如周测、月测"),
+                            skip: int = 0,
+                            limit: int = 10,
+                            db=Depends(get_db)):
+    try:
+        ls = scoreDao.get_score_by_multi_condt(student_id,course_id,exam_sequence,skip,limit,db)
+        return BaseResponse.success(data=ls)
     except Exception as e:
         return BaseResponse.error(message=str(e))
