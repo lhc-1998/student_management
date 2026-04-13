@@ -140,40 +140,90 @@ const salaryStatsData = ref({
 const getStatistics = async () => {
   console.log('开始执行getStatistics函数...')
   try {
-    // 直接设置默认数据，确保图表能够显示
-    console.log('设置默认数据...')
-    studentCount.value = 4
-    classCount.value = 2
-    courseCount.value = 5
-    employmentCount.value = 3
+    // 调用API获取真实数据
+    console.log('调用API获取真实数据...')
     
-    // 班级统计数据
-    classStatsData.value = {
-      xAxis: ['Python全栈1班', '数据科学2班'],
-      seriesData: [2, 2]
+    // 获取学生总数
+    const studentsRes = await getStudents()
+    studentCount.value = studentsRes.data?.length || 0
+    console.log('学生总数:', studentCount.value)
+    
+    // 获取班级总数
+    const classesRes = await getClasses()
+    classCount.value = classesRes.data?.length || 0
+    console.log('班级总数:', classCount.value)
+    
+    // 获取课程总数
+    const coursesRes = await getCourses()
+    courseCount.value = coursesRes.data?.length || 0
+    console.log('课程总数:', courseCount.value)
+    
+    // 获取就业人数
+    const employmentRes = await getEmploymentList()
+    employmentCount.value = employmentRes.data?.length || 0
+    console.log('就业人数:', employmentCount.value)
+    
+    // 获取班级统计数据
+    const classStatsRes = await getClassStats()
+    if (classStatsRes.data && classStatsRes.data.length > 0) {
+      classStatsData.value = {
+        xAxis: classStatsRes.data.map(item => item.class_name || item.class_id),
+        seriesData: classStatsRes.data.map(item => item.total)
+      }
+    } else {
+      classStatsData.value = {
+        xAxis: ['无数据'],
+        seriesData: [0]
+      }
     }
     console.log('班级统计数据:', classStatsData.value)
     
-    // 性别分布数据
-    genderStatsData.value = {
-      seriesData: [
-        { value: 2, name: '男生' },
-        { value: 2, name: '女生' }
-      ]
+    // 获取性别分布数据
+    const genderStatsRes = await getStudentGenderStats()
+    if (genderStatsRes.data) {
+      genderStatsData.value = {
+        seriesData: [
+          { value: genderStatsRes.data.male || 0, name: '男生' },
+          { value: genderStatsRes.data.female || 0, name: '女生' }
+        ]
+      }
+    } else {
+      genderStatsData.value = {
+        seriesData: [
+          { value: 0, name: '男生' },
+          { value: 0, name: '女生' }
+        ]
+      }
     }
     console.log('性别分布数据:', genderStatsData.value)
     
-    // 成绩分布数据
-    scoreStatsData.value = {
-      xAxis: ['0-60', '60-70', '70-80', '80-90', '90-100'],
-      seriesData: [2, 3, 4, 3, 2]
+    // 获取成绩分布数据
+    const scoreStatsRes = await getScoreStats()
+    if (scoreStatsRes.data && scoreStatsRes.data.length > 0) {
+      scoreStatsData.value = {
+        xAxis: scoreStatsRes.data.map(item => item.range),
+        seriesData: scoreStatsRes.data.map(item => item.count)
+      }
+    } else {
+      scoreStatsData.value = {
+        xAxis: ['0-60', '60-70', '70-80', '80-90', '90-100'],
+        seriesData: [0, 0, 0, 0, 0]
+      }
     }
     console.log('成绩分布数据:', scoreStatsData.value)
     
-    // 薪资排名数据
-    salaryStatsData.value = {
-      xAxis: ['小明', '小红', '张三', '李四', '王五'],
-      seriesData: [25000, 22000, 20000, 18000, 15000]
+    // 获取薪资排名数据
+    const salaryStatsRes = await getSalaryStats()
+    if (salaryStatsRes.data && salaryStatsRes.data.length > 0) {
+      salaryStatsData.value = {
+        xAxis: salaryStatsRes.data.map(item => item.name),
+        seriesData: salaryStatsRes.data.map(item => item.salary)
+      }
+    } else {
+      salaryStatsData.value = {
+        xAxis: ['无数据'],
+        seriesData: [0]
+      }
     }
     console.log('薪资排名数据:', salaryStatsData.value)
     
