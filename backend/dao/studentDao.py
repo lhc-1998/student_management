@@ -2,7 +2,7 @@ from model.studentsInfo import StudentsInfo
 from model.teacherInfo import TeacherInfo, TeacherRole
 from model.classInfo import ClassesInfo
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from sqlalchemy import func, case
 from schema.studentSchema import StudentCreate, StudentUpdate
 
 """
@@ -106,4 +106,34 @@ def query_students(db, filters: dict = None):
             query = query.filter(StudentsInfo.age <= filters['max_age'])
 
     students = query.all()
-    return [_add_related_info(db, student) for student in students]
+    # 添加关联信息
+    return [ _add_related_info (db, student) for student in students ]
+
+
+def get_class_stats(db: Session):
+    """统计每个班级的人数以及男女生的人数"""
+    query = db.query(
+        StudentsInfo.class_id,
+        func.count(StudentsInfo.id).label('total'),
+        func.sum(
+            case((StudentsInfo.gender == "男", 1), else_=0)
+        ).label('male'),
+        func.sum(
+            case((StudentsInfo.gender == "女", 1), else_=0)
+        ).label('female')
+    ).filter(
+        StudentsInfo.is_deleted == 0
+    ).group_by(
+        StudentsInfo.class_id
+    )
+
+    result = [
+        {
+            "class_id": row.class_id,
+            "total": row.total,
+            "male": row.male or 0,
+            "female": row.female or 0
+        }
+        for row in query.all()
+    ]
+    return result

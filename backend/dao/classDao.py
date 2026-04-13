@@ -14,7 +14,8 @@ def get_classes(db: Session, skip: int = 0, limit: int = 100):
     # 为每个班级添加老师名字
     for cls in classes:
         if cls.teacher_id:
-            teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == cls.teacher_id, TeacherInfo.is_deleted == 0).first()
+            teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == cls.teacher_id,
+                                                   TeacherInfo.is_deleted == 0).first()
             if teacher:
                 cls.teacher_name = teacher.name
             else:
