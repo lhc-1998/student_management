@@ -202,3 +202,30 @@ def get_students_below_threshold(score_threshold: float = 60, count_threshold: i
     ]
     
     return result
+
+def get_scores_above_threshold(threshold: float, db: Session):
+    """获取指定分数以上的学生"""
+    # 获取指定分数以上的成绩，并关联学生信息
+    scores = db.query(
+        GradeReport.student_id,
+        StudentsInfo.name,
+        GradeReport.score
+    ).join(
+        StudentsInfo, GradeReport.student_id == StudentsInfo.student_id
+    ).filter(
+        GradeReport.score >= threshold,
+        GradeReport.is_deleted == 0,
+        StudentsInfo.is_deleted == 0
+    ).all()
+    
+    # 转换为字典列表
+    result = [
+        {
+            "student_id": score.student_id,
+            "name": score.name,
+            "score": score.score
+        }
+        for score in scores
+    ]
+    
+    return result

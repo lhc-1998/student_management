@@ -57,28 +57,8 @@ async def get_scores_above_threshold(threshold: float = 80, db: Session = Depend
         if threshold < 0 or threshold > 100:
             return BaseResponse.error(code=400, message="阈值必须在0到100之间")
         
-        # 获取指定分数以上的成绩，并关联学生信息
-        scores = db.query(
-            GradeReport.student_id,
-            StudentsInfo.name,
-            GradeReport.score
-        ).join(
-            StudentsInfo, GradeReport.student_id == StudentsInfo.student_id
-        ).filter(
-            GradeReport.score >= threshold,
-            GradeReport.is_deleted == 0,
-            StudentsInfo.is_deleted == 0
-        ).all()
-        
-        # 转换为字典列表
-        result = [
-            {
-                "student_id": score.student_id,
-                "name": score.name,
-                "score": score.score
-            }
-            for score in scores
-        ]
+        # 调用DAO方法获取数据
+        result = scoreDao.get_scores_above_threshold(threshold, db)
         
         return BaseResponse.success(data=result)
     except Exception as e:
