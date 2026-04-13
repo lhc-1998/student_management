@@ -158,3 +158,47 @@ def get_students_with_all_scores_above_threshold(threshold: float, db: Session):
             result.append(student_info)
     
     return result
+
+def get_students_below_threshold(score_threshold: float = 60, count_threshold: int = 2, db: Session = None):
+    """获取指定次数以上不及格的学生"""
+    # 统计每个学生的不及格次数
+    fail_count = db.query(
+        GradeReport.student_id,
+        func.count(GradeReport.id).label("fail_count")
+    ).filter(
+        GradeReport.score < score_threshold,
+        GradeReport.is_deleted == 0
+    ).group_by(
+        GradeReport.student_id
+    ).having(
+        func.count(GradeReport.id) >= count_threshold
+    ).subquery()
+    
+    # 获取不及格次数大于等于指定阈值的学生信息和成绩
+    scores = db.query(
+        GradeReport.student_id,
+        StudentsInfo.name,
+        StudentsInfo.class_id,
+        GradeReport.score
+    ).join(
+        StudentsInfo, GradeReport.student_id == StudentsInfo.student_id
+    ).join(
+        fail_count, GradeReport.student_id == fail_count.c.student_id
+    ).filter(
+        GradeReport.score < score_threshold,
+        GradeReport.is_deleted == 0,
+        StudentsInfo.is_deleted == 0
+    ).all()
+    
+    # 转换为字典列表
+    result = [
+        {
+            "student_id": score.student_id,
+            "name": score.name,
+            "class_id": score.class_id,
+            "score": score.score
+        }
+        for score in scores
+    ]
+    
+    return result

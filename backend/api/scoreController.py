@@ -93,52 +93,10 @@ async def get_scores_below_threshold(score_threshold: float = 60, count_threshol
         if score_threshold < 0 or score_threshold > 100:
             return BaseResponse.error(code=400, message="分数阈值必须在0到100之间")
         if count_threshold < 1:
-            
             return BaseResponse.error(code=400, message="次数阈值必须大于等于1")
         
-        from model.scoreInfo import GradeReport
-        from model.studentsInfo import StudentsInfo
-        from sqlalchemy import func
-        
-        # 统计每个学生的不及格次数
-        fail_count = db.query(
-            GradeReport.student_id,
-            func.count(GradeReport.id).label("fail_count")
-        ).filter(
-            GradeReport.score < score_threshold,
-            GradeReport.is_deleted == 0
-        ).group_by(
-            GradeReport.student_id
-        ).having(
-            func.count(GradeReport.id) >= count_threshold
-        ).subquery()
-        
-        # 获取不及格次数大于等于指定阈值的学生信息和成绩
-        scores = db.query(
-            GradeReport.student_id,
-            StudentsInfo.name,
-            StudentsInfo.class_id,
-            GradeReport.score
-        ).join(
-            StudentsInfo, GradeReport.student_id == StudentsInfo.student_id
-        ).join(
-            fail_count, GradeReport.student_id == fail_count.c.student_id
-        ).filter(
-            GradeReport.score < score_threshold,
-            GradeReport.is_deleted == 0,
-            StudentsInfo.is_deleted == 0
-        ).all()
-        
-        # 转换为字典列表
-        result = [
-            {
-                "student_id": score.student_id,
-                "name": score.name,
-                "class_id": score.class_id,
-                "score": score.score
-            }
-            for score in scores
-        ]
+        # 调用DAO方法获取数据
+        result = scoreDao.get_students_below_threshold(score_threshold, count_threshold, db)
         
         return BaseResponse.success(data=result)
     except Exception as e:
