@@ -19,10 +19,10 @@ async def get_teachers(skip: int = 0, limit: int = 10, role: int = None, db: Ses
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.get("/{id}", response_model=BaseResponse[TeacherResponse], description="获取教师详情")
-async def get_teacher(id: int, db: Session = Depends(get_db)):
+@teacher_router.get("/{teacher_id}", response_model=BaseResponse[TeacherResponse], description="获取教师详情")
+async def get_teacher(teacher_id: str, db: Session = Depends(get_db)):
     try:
-        teacher = teacherDao.get_teacher_by_id(id, db)
+        teacher = teacherDao.get_teacher_by_teacher_id(teacher_id, db)
         if teacher:
             return BaseResponse.success(data=teacher)
         return BaseResponse.error(code=404, message="教师不存在")
@@ -41,20 +41,20 @@ async def create_teacher(teacher: TeacherCreate, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.put("/{id}", response_model=BaseResponse[TeacherResponse], description="更新教师信息")
-async def update_teacher(id: int, teacher: TeacherUpdate, db: Session = Depends(get_db)):
+@teacher_router.put("/{teacher_id}", response_model=BaseResponse[TeacherResponse], description="更新教师信息")
+async def update_teacher(teacher_id: str, teacher: TeacherUpdate, db: Session = Depends(get_db)):
     try:
-        updated_teacher = teacherDao.update_teacher(id, teacher, db)
+        updated_teacher = teacherDao.update_teacher(teacher_id, teacher, db)
         if updated_teacher:
             return BaseResponse.success(message="更新成功", data=updated_teacher)
         return BaseResponse.error(code=404, message="教师不存在")
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-@teacher_router.delete("/{id}", response_model=BaseResponse, description="删除教师")
-async def delete_teacher(id: int, db: Session = Depends(get_db)):
+@teacher_router.delete("/{teacher_id}", response_model=BaseResponse, description="删除教师")
+async def delete_teacher(teacher_id: str, db: Session = Depends(get_db)):
     try:
-        result = teacherDao.delete_teacher(id, db)
+        result = teacherDao.delete_teacher(teacher_id, db)
         if result:
             return BaseResponse.success(message="删除成功")
         return BaseResponse.error(code=404, message="教师不存在")

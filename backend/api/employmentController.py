@@ -52,15 +52,7 @@ async def update_employment(id: int, employment: EmploymentUpdate, db: Session =
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-# @employment_router.delete("/{id}", response_model=BaseResponse, description="删除就业信息")
-# async def delete_employment(id: int, db: Session = Depends(get_db)):
-#     try:
-#         result = employmentDao.delete_employment(id, db)
-#         if result:
-#             return BaseResponse.success(message="删除成功")
-#         return BaseResponse.error(code=404, message="就业信息不存在")
-#     except Exception as e:
-#         return BaseResponse.error(message=str(e))
+
 @employment_router.delete("/{id}", response_model=EmploymentResponseDelete, description="删除就业信息")
 async def delete_employment(id: int, db: Session = Depends(get_db)):
     try:
@@ -73,50 +65,6 @@ async def delete_employment(id: int, db: Session = Depends(get_db)):
     except Exception as e:
         return BaseResponse.error(message=str(e))
 
-# """
-# 获取薪资排名统计
-# """
-# @employment_router.get("/stats/salary", response_model=BaseResponse, description="获取薪资排名统计")
-# async def get_salary_stats(db: Session = Depends(get_db)):
-#     try:
-#         # 联合查询获取学生姓名、班级、就业时间、就业公司和薪资
-#         employment_data = db.query(
-#             StudentsInfo.name,
-#             ClassesInfo.class_name,
-#             EmploymentInfo.offer_date,
-#             EmploymentInfo.company_name,
-#             EmploymentInfo.salary
-#         ).join(
-#             StudentsInfo, EmploymentInfo.student_id == StudentsInfo.student_id
-#         ).outerjoin(
-#             ClassesInfo, StudentsInfo.class_id == ClassesInfo.class_id
-#         ).filter(
-#             EmploymentInfo.is_deleted == 0,
-#             StudentsInfo.is_deleted == 0,
-#             ClassesInfo.is_deleted == 0,
-#             EmploymentInfo.salary.isnot(None)
-#         ).order_by(
-#             EmploymentInfo.salary.desc()
-#         ).limit(5).all()
-#
-#         # 转换为所需格式
-#         result = []
-#         for name, class_name, offer_date, company_name, salary in employment_data:
-#             result.append({
-#                 "name": name,
-#                 "class_name": class_name,
-#                 "employment_date": offer_date.strftime('%Y-%m-%d') if offer_date else None,
-#                 "company_name": company_name,
-#                 "salary": salary
-#             })
-#
-#         # 如果没有数据，返回空列表
-#         if not result:
-#             return BaseResponse.success(data=[])
-#
-#         return BaseResponse.success(data=result)
-#     except Exception as e:
-#         return BaseResponse.error(message=str(e))
 """
 获取薪资排名统计
 """

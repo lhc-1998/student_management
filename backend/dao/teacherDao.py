@@ -18,9 +18,9 @@ def get_teachers_by_role(role: int, db: Session):
     teachers = db.query(TeacherInfo).filter(TeacherInfo.role == role, TeacherInfo.is_deleted == 0).all()
     return [_add_role_name(teacher) for teacher in teachers]
 
-def get_teacher_by_id(id: int, db: Session):
-    teacher = db.query(TeacherInfo).filter(TeacherInfo.id == id, TeacherInfo.is_deleted == 0).first()
-    return _add_role_name(teacher)
+# def get_teacher_by_id(id: int, db: Session):
+#     teacher = db.query(TeacherInfo).filter(TeacherInfo.id == id, TeacherInfo.is_deleted == 0).first()
+#     return _add_role_name(teacher)
 
 def get_teacher_by_teacher_id(teacher_id: str, db: Session):
     teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == teacher_id, TeacherInfo.is_deleted == 0).first()
@@ -39,8 +39,8 @@ def create_teacher(teacher: TeacherCreate, db: Session):
     db.refresh(db_teacher)
     return _add_role_name(db_teacher)
 
-def update_teacher(id: int, teacher: TeacherUpdate, db: Session):
-    db_teacher = get_teacher_by_id(id, db)
+def update_teacher(teacher_id: str, teacher: TeacherUpdate, db: Session):
+    db_teacher = get_teacher_by_teacher_id(teacher_id, db)
     if db_teacher:
         update_data = teacher.model_dump(exclude_unset=True)
         for key, value in update_data.items():
@@ -50,8 +50,8 @@ def update_teacher(id: int, teacher: TeacherUpdate, db: Session):
         db_teacher = _add_role_name(db_teacher)
     return db_teacher
 
-def delete_teacher(id: int, db: Session):
-    db_teacher = get_teacher_by_id(id, db)
+def delete_teacher(teacher_id: str, db: Session):
+    db_teacher = get_teacher_by_teacher_id(teacher_id, db)
     if db_teacher:
         db_teacher.is_deleted = 1
         db.commit()
