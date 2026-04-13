@@ -51,7 +51,7 @@
 
       <!-- 教师列表 -->
       <el-table
-        v-if="selectedClass"
+        v-if="teachers.length > 0"
         :data="paginatedTeachers"
         style="width: 100%"
         @selection-change="handleSelectionChange"
@@ -86,7 +86,7 @@
       </el-table>
 
       <!-- 分页组件 -->
-      <div v-if="selectedClass" class="pagination-container">
+      <div v-if="teachers.length > 0" class="pagination-container">
         <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
@@ -98,9 +98,9 @@
         />
       </div>
 
-      <!-- 无班级提示 -->
+      <!-- 无数据提示 -->
       <div v-else class="no-class-tip">
-        请选择一个班级进行管理
+        暂无授课教师数据
       </div>
     </el-card>
 

@@ -9,7 +9,7 @@
           <el-input v-model="searchForm.name" placeholder="请输入姓名" />
         </el-form-item>
         <el-form-item label="班级">
-          <el-input v-model="searchForm.class_id" placeholder="请输入班级ID" />
+          <el-input v-model="searchForm.class_name" placeholder="请输入班级名称" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
@@ -68,6 +68,7 @@ import MyTable from '@/components/MyTable.vue'
 import MyForm from '@/components/MyForm.vue'
 import { getStudents, createStudent, updateStudent, deleteStudent, queryStudents } from '@/api/student'
 import { getTeachers } from '@/api/teacher'
+import { getClasses } from '@/api/class'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 
@@ -77,7 +78,7 @@ const router = useRouter()
 const searchForm = reactive({
   student_id: '',
   name: '',
-  class_id: ''
+  class_name: ''
 })
 
 // 表格数据
@@ -109,6 +110,10 @@ const form = reactive({
 
 // 顾问教师列表
 const consultantTeachers = ref([])
+
+// 班级列表
+const classes = ref([])
+const classMap = ref(new Map())
 
 // 表单验证规则
 const rules = {
@@ -143,7 +148,14 @@ const formItems = [
 const columns = [
   { prop: 'student_id', label: '学号', width: '120' },
   { prop: 'name', label: '姓名', width: '100' },
-  { prop: 'class_id', label: '班级ID', width: '100' },
+  { 
+    prop: 'class_id', 
+    label: '班级名称', 
+    width: '150',
+    formatter: (row) => {
+      return classMap.value.get(row.class_id) || row.class_id
+    }
+  },
   { prop: 'age', label: '年龄', width: '80' },
   { prop: 'gender', label: '性别', width: '80' },
   { prop: 'hometown', label: '籍贯' },
@@ -184,6 +196,21 @@ const loadConsultantTeachers = async () => {
   }
 }
 
+// 获取班级列表
+const loadClasses = async () => {
+  try {
+    const res = await getClasses()
+    classes.value = res.data || []
+    // 建立班级ID到班级名称的映射
+    classMap.value.clear()
+    classes.value.forEach(cls => {
+      classMap.value.set(cls.class_id, cls.class_name)
+    })
+  } catch (error) {
+    console.error('获取班级列表失败:', error)
+  }
+}
+
 // 搜索学生
 const handleSearch = async () => {
   loading.value = true
@@ -192,15 +219,48 @@ const handleSearch = async () => {
     const filters = Object.fromEntries(
       Object.entries(searchForm).filter(([_, value]) => value !== '')
     )
+    
+    // 如果搜索条件包含班级名称，将其转换为班级ID
+    if (filters.class_name) {
+      const className = filters.class_name
+      delete filters.class_name
+      
+      // 查找匹配的班级ID
+      const matchedClasses = classes.value.filter(cls => 
+        cls.class_name.includes(className)
+      )
+      
+      if (matchedClasses.length > 0) {
+        // 如果找到匹配的班级，使用第一个匹配的班级ID
+        filters.class_id = matchedClasses[0].class_id
+      } else {
+        // 如果没有找到匹配的班级，返回空结果
+        students.value = []
+        total.value = 0
+        loading.value = false
+        ElMessage.info('未找到符合条件的班级')
+        return
+      }
+    }
+    
     if (Object.keys(filters).length > 0) {
       const res = await queryStudents(filters)
       students.value = res.data || []
       total.value = res.data?.length || 0
+      
+      // 搜索结果反馈
+      if (students.value.length === 0) {
+        ElMessage.info('未找到符合条件的学生')
+      } else {
+        ElMessage.success(`找到 ${students.value.length} 个符合条件的学生`)
+      }
     } else {
       await getStudentList()
+      ElMessage.info('显示所有学生')
     }
   } catch (error) {
     console.error('搜索学生失败:', error)
+    ElMessage.error('搜索失败，请重试')
   } finally {
     loading.value = false
   }
@@ -300,6 +360,7 @@ const handleFormSubmit = async () => {
 onMounted(() => {
   getStudentList()
   loadConsultantTeachers()
+  loadClasses()
 })
 </script>
 

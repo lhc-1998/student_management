@@ -2,9 +2,6 @@
   <div class="class-management">
     <el-card shadow="hover" class="search-card">
       <el-form :inline="true" :model="searchForm" class="search-form">
-        <el-form-item label="班级ID">
-          <el-input v-model="searchForm.class_id" placeholder="请输入班级ID" />
-        </el-form-item>
         <el-form-item label="班级名称">
           <el-input v-model="searchForm.class_name" placeholder="请输入班级名称" />
         </el-form-item>
@@ -67,12 +64,12 @@ import { getClasses, createClass, updateClass, deleteClass } from '@/api/class'
 import { getClassCoursesByClassId } from '@/api/classCourse'
 import { getTeachers } from '@/api/teacher'
 import { Plus } from '@element-plus/icons-vue'
+import { ElMessageBox, ElMessage } from 'element-plus'
 
 const router = useRouter()
 
 // 搜索表单
 const searchForm = reactive({
-  class_id: '',
   class_name: ''
 })
 
@@ -214,11 +211,20 @@ const handleSearch = async () => {
         })
       }) || []
       total.value = classes.value.length
+      
+      // 搜索结果反馈
+      if (classes.value.length === 0) {
+        ElMessage.info('未找到符合条件的班级')
+      } else {
+        ElMessage.success(`找到 ${classes.value.length} 个符合条件的班级`)
+      }
     } else {
       await getClassList()
+      ElMessage.info('显示所有班级')
     }
   } catch (error) {
     console.error('搜索班级失败:', error)
+    ElMessage.error('搜索失败，请重试')
   } finally {
     loading.value = false
   }
@@ -305,9 +311,6 @@ const handleFormSubmit = async () => {
     ElMessage.error('操作失败')
   }
 }
-
-// 导入Element Plus组件
-import { ElMessageBox, ElMessage } from 'element-plus'
 
 onMounted(() => {
   getClassList()

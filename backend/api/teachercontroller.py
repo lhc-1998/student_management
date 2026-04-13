@@ -1,7 +1,6 @@
 from db.database import get_db
 from fastapi import APIRouter, Depends, Query
 from dao import teacherDao
-from model.teacherInfo import TeacherRole
 from schema.teacherSchema import TeacherCreate, TeacherUpdate, TeacherResponse
 from schema.base_response import BaseResponse
 from sqlalchemy.orm import Session

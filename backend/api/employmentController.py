@@ -5,6 +5,9 @@ from schema.employmentSchema import EmploymentCreate, EmploymentUpdate, Employme
 from schema.base_response import BaseResponse
 from sqlalchemy.orm import Session
 from typing import List
+from model.employmentInfo import EmploymentInfo
+from model.studentsInfo import StudentsInfo
+from model.classInfo import ClassesInfo
 
 employment_router = APIRouter(prefix="/employments", tags=["就业管理"])
 
@@ -64,11 +67,6 @@ async def delete_employment(id: int, db: Session = Depends(get_db)):
 @employment_router.get("/stats/salary", response_model=BaseResponse, description="获取薪资排名统计")
 async def get_salary_stats(db: Session = Depends(get_db)):
     try:
-        # 从数据库获取就业信息，并按薪资降序排序
-        from model.employmentInfo import EmploymentInfo
-        from model.studentsInfo import StudentsInfo
-        from model.classInfo import ClassesInfo
-        
         # 联合查询获取学生姓名、班级、就业时间、就业公司和薪资
         employment_data = db.query(
             StudentsInfo.name,
@@ -114,11 +112,6 @@ async def get_salary_stats(db: Session = Depends(get_db)):
 @employment_router.get("/stats/duration", response_model=BaseResponse, description="统计每个学生的就业时长")
 async def get_employment_duration(db: Session = Depends(get_db)):
     try:
-        # 从数据库获取就业信息
-        from model.employmentInfo import EmploymentInfo
-        from model.studentsInfo import StudentsInfo
-        from model.classInfo import ClassesInfo
-        
         # 联合查询获取学生姓名、班级、就业开放时间、offer下发时间
         employment_data = db.query(
             StudentsInfo.name,
@@ -165,12 +158,6 @@ async def get_employment_duration(db: Session = Depends(get_db)):
 @employment_router.get("/stats/class-duration", response_model=BaseResponse, description="统计每个班级的就业时长")
 async def get_class_employment_duration(db: Session = Depends(get_db)):
     try:
-        # 从数据库获取就业信息
-        from model.employmentInfo import EmploymentInfo
-        from model.studentsInfo import StudentsInfo
-        from model.classInfo import ClassesInfo
-        from sqlalchemy import func
-        
         # 首先获取所有班级
         all_classes = db.query(ClassesInfo.class_name).filter(ClassesInfo.is_deleted == 0).all()
         class_names = [cls.class_name for cls in all_classes]
