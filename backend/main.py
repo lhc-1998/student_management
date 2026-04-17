@@ -5,6 +5,10 @@ from api import studentController, classController, usersController, teachercont
 import model
 
 from db.database import create_tables
+from core import get_app_logger
+
+# 获取应用日志
+logger = get_app_logger()
 
 app = FastAPI()
 
@@ -20,7 +24,9 @@ app.add_middleware(
 )
 
 # 创建数据库表
+logger.info("正在创建数据库表...")
 create_tables()
+logger.info("数据库表创建完成")
 
 # 导入子路由
 app.include_router(studentController.stu_router)
