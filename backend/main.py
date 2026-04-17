@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
-from api import studentController, classController, usersController, teachercontroller, courseController, employmentController, scoreController, classCourseController
-import model
+from api import studentController, classController, usersController, teacherController, courseController, employmentController, scoreController, classCourseController
 
 from db.database import create_tables
 from core import get_app_logger
@@ -11,6 +10,16 @@ from core import get_app_logger
 logger = get_app_logger()
 
 app = FastAPI()
+
+@app.get("/")
+async def root():
+    """根路径API"""
+    return {
+        "message": "Welcome to Student Management System API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "redoc": "/redoc"
+    }
 
 # 配置CORS
 app.add_middleware(
@@ -32,7 +41,7 @@ logger.info("数据库表创建完成")
 app.include_router(studentController.stu_router)
 app.include_router(classController.class_router)
 app.include_router(usersController.user_router)
-app.include_router(teachercontroller.teacher_router)
+app.include_router(teacherController.teacher_router)
 app.include_router(courseController.course_router)
 app.include_router(employmentController.employment_router)
 app.include_router(scoreController.score_router)

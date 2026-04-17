@@ -5,9 +5,6 @@ from schema.courseSchema import CourseCreate, CourseUpdate
 def get_courses(skip: int, limit: int, db: Session):
     return db.query(CourseInfo).filter(CourseInfo.is_deleted == 0).offset(skip).limit(limit).all()
 
-# def get_course_by_id(course_id: str, db: Session):
-#     return db.query(CourseInfo).filter(CourseInfo.course_id == course_id, CourseInfo.is_deleted == 0).first()
-
 def get_course_by_course_id(course_id: str, db: Session):
     return db.query(CourseInfo).filter(CourseInfo.course_id == course_id, CourseInfo.is_deleted == 0).first()
 

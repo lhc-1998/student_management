@@ -3,18 +3,17 @@ from datetime import date, datetime
 from typing import Optional
 
 class StudentBase(BaseModel):
-    student_id: str = Field(..., description="学生学号")
-    name: str = Field(..., description="学生姓名")
-    class_id: str = Field(..., description="班级 ID")
-    advisor_id: Optional[str] = Field(None, description="顾问教师 ID")
-    age: int = Field(..., description="年龄")
-    gender: str = Field(..., description="性别", pattern="^[男女]$" )
-    hometown: Optional[str] = Field(None, description="籍贯")
-    school: Optional[str] = Field(None, description="毕业院校")
-    major: Optional[str] = Field(None, description="专业")
+    name: str = Field(..., max_length=50,  description="学生姓名")
+    class_id: str = Field(..., max_length=50, description="班级 ID")
+    age: int = Field(..., le=200, description="年龄")
+    gender: str = Field(..., description="性别", pattern="^[男女]$")
+    advisor_id: Optional[str] = Field(None, max_length=50, description="顾问教师 ID")
+    hometown: Optional[str] = Field(None, max_length=100, description="籍贯")
+    school: Optional[str] = Field(None, max_length=100, description="毕业院校")
+    major: Optional[str] = Field(None, max_length=50, description="专业")
     enrollment_date: Optional[date] = Field(None, description="入学日期")
     graduation_date: Optional[date] = Field(None, description="毕业日期")
-    education: Optional[str] = Field(None, description="学历")
+    education: Optional[str] = Field(None, max_length=50, description="学历")
 
 class StudentCreate(StudentBase):
     pass
@@ -35,6 +34,7 @@ class StudentUpdate(BaseModel):
 
 
 class StudentResponse(StudentBase):
+    student_id: str = Field(..., max_length=50, description="学生学号")
     class_name: Optional[str] = Field(None, description="班级名称")
     advisor_name: Optional[str] = Field(None, description="顾问教师姓名")
 

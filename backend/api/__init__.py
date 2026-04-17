@@ -1,11 +1,11 @@
 from fastapi import APIRouter
-from api import studentController, classController, usersController, teachercontroller, courseController, employmentController, scoreController, classCourseController
+from api import studentController, classController, usersController, teacherController, courseController, employmentController, scoreController, classCourseController
 
 api_router = APIRouter()
 api_router.include_router(studentController.stu_router)
 api_router.include_router(classController.class_router)
 api_router.include_router(usersController.user_router)
-api_router.include_router(teachercontroller.teacher_router)
+api_router.include_router(teacherController.teacher_router)
 api_router.include_router(courseController.course_router)
 api_router.include_router(employmentController.employment_router)
 api_router.include_router(scoreController.score_router)

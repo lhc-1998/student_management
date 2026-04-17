@@ -2,12 +2,6 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
 
-# class EmploymentBase(BaseModel):
-#     student_id: str
-#     employment_open_date: Optional[datetime] = None
-#     offer_date: Optional[datetime] = None
-#     company_name: Optional[str] = None
-#     salary: Optional[int] = None
 class EmploymentBase(BaseModel):
     student_id: str
     employment_open_date: datetime = None
@@ -31,7 +25,3 @@ class EmploymentResponse(EmploymentBase):
 
     class Config:
         from_attributes = True
-
-class EmploymentResponseDelete(BaseModel):
-    code: int
-    message: str

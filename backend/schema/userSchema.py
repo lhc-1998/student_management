@@ -15,9 +15,6 @@ class UserUpdate(BaseModel):
     password: Optional[str] = None
 
 class UserResponse(UserBase):
-    # id: int
-    # create_time: datetime
-    # update_time: datetime
     pass
 
     class Config:

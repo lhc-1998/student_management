@@ -13,9 +13,6 @@ class CourseUpdate(BaseModel):
     course_name: Optional[str] = None
 
 class CourseResponse(CourseBase):
-    # id: int
-    # create_time: datetime
-    # update_time: datetime
     pass
 
     class Config:

@@ -19,5 +19,5 @@ class StudentsInfo(BaseModel):
     major = Column(String(50), comment="专业")
     enrollment_date = Column(Date, comment="入学时间")
     graduation_date = Column(Date, comment="毕业时间")
-    education = Column(String(20), comment="学历")
+    education = Column(String(50), comment="学历")
 

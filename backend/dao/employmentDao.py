@@ -1,5 +1,6 @@
 from model.employmentInfo import EmploymentInfo
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from schema.employmentSchema import EmploymentCreate, EmploymentUpdate
 
 def get_employments(skip: int, limit: int, db: Session):

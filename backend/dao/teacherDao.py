@@ -1,32 +1,29 @@
 from model.classInfo import ClassesInfo
-from model.teacherInfo import TeacherInfo, TeacherRole
+from model.teacherInfo import TeacherInfo
 from sqlalchemy.orm import Session
-from schema.teacherSchema import TeacherCreate, TeacherUpdate, TeacherResponse
+from schema.teacherSchema import TeacherCreate, TeacherUpdate
 
-def _add_role_name(teacher):
-    """为教师对象添加角色名称"""
-    if teacher:
-        teacher.role_name = TeacherRole.get_name_by_code(teacher.role)
-    return teacher
 
 def get_teachers(skip: int, limit: int, db: Session):
+    """获取教师列表"""
     teachers = db.query(TeacherInfo).filter(TeacherInfo.is_deleted == 0).offset(skip).limit(limit).all()
-    return [_add_role_name(teacher) for teacher in teachers]
+    return teachers
+
 
 def get_teachers_by_role(role: int, db: Session):
     """按教师类型获取教师列表"""
     teachers = db.query(TeacherInfo).filter(TeacherInfo.role == role, TeacherInfo.is_deleted == 0).all()
-    return [_add_role_name(teacher) for teacher in teachers]
+    return teachers
 
-# def get_teacher_by_id(id: int, db: Session):
-#     teacher = db.query(TeacherInfo).filter(TeacherInfo.id == id, TeacherInfo.is_deleted == 0).first()
-#     return _add_role_name(teacher)
 
 def get_teacher_by_teacher_id(teacher_id: str, db: Session):
+    """根据教师ID获取教师信息"""
     teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == teacher_id, TeacherInfo.is_deleted == 0).first()
-    return _add_role_name(teacher)
+    return teacher
+
 
 def create_teacher(teacher: TeacherCreate, db: Session):
+    """创建教师"""
     db_teacher = TeacherInfo(
         teacher_id=teacher.teacher_id,
         name=teacher.name,
@@ -37,9 +34,11 @@ def create_teacher(teacher: TeacherCreate, db: Session):
     db.add(db_teacher)
     db.commit()
     db.refresh(db_teacher)
-    return _add_role_name(db_teacher)
+    return db_teacher
+
 
 def update_teacher(teacher_id: str, teacher: TeacherUpdate, db: Session):
+    """更新教师信息"""
     db_teacher = get_teacher_by_teacher_id(teacher_id, db)
     if db_teacher:
         update_data = teacher.model_dump(exclude_unset=True)
@@ -47,7 +46,6 @@ def update_teacher(teacher_id: str, teacher: TeacherUpdate, db: Session):
             setattr(db_teacher, key, value)
         db.commit()
         db.refresh(db_teacher)
-        db_teacher = _add_role_name(db_teacher)
     return db_teacher
 
 def delete_teacher(teacher_id: str, db: Session):
