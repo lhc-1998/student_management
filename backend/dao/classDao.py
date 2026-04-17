@@ -4,37 +4,18 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, case
 from model.classInfo import ClassesInfo
 from model.studentsInfo import StudentsInfo
-from model.teacherInfo import TeacherInfo
 from schema.classSchema import ClassCreate, ClassUpdate
 
 
 def get_classes(db: Session, skip: int = 0, limit: int = 100):
-    # 关联查询班级和老师信息
+    """获取班级列表"""
     classes = db.query(ClassesInfo).filter(ClassesInfo.is_deleted == 0).offset(skip).limit(limit).all()
-    # 为每个班级添加老师名字
-    for cls in classes:
-        if cls.teacher_id:
-            teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == cls.teacher_id,
-                                                   TeacherInfo.is_deleted == 0).first()
-            if teacher:
-                cls.teacher_name = teacher.name
-            else:
-                cls.teacher_name = None
-        else:
-            cls.teacher_name = None
     return classes
 
 
 def get_class_by_id(db: Session, class_id: str):
-    # 获取班级信息
+    """根据班级ID获取班级信息"""
     cls = db.query(ClassesInfo).filter(ClassesInfo.class_id == class_id, ClassesInfo.is_deleted == 0).first()
-    # 添加老师名字
-    if cls and cls.teacher_id:
-        teacher = db.query(TeacherInfo).filter(TeacherInfo.teacher_id == cls.teacher_id, TeacherInfo.is_deleted == 0).first()
-        if teacher:
-            cls.teacher_name = teacher.name
-        else:
-            cls.teacher_name = None
     return cls
 
 
